@@ -9,9 +9,7 @@ npm install
 npm run dev     # http://localhost:5173
 npm run build   # tsc --noEmit + vite build : sert de vérification de types (pas de tests)
 ```
-- Prérequis : Node.js 20 LTS (pas encore installé sur le poste au 28/11/2026).
-- Sous PowerShell, après une installation (winget…), recharger le PATH avant d'appeler l'outil :
-  `$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")`
+- Prérequis : Node.js 20 LTS ou plus récent.
 
 ## Architecture
 - `src/data/` : seed. Les fonctions `creerX()` génèrent des dates relatives (`ilYA`, `dans`) ; `data/index.ts` assemble le tout et calcule les scores initiaux.
