@@ -2,7 +2,7 @@
 import { createContext, Dispatch, ReactNode, useContext, useEffect, useReducer } from 'react';
 import { creerDonneesDemo } from '../data';
 import { calculerRisque } from '../domain/risque';
-import type { DemoData, Fait, Portail, QuizReponse } from '../domain/types';
+import type { DemoData, Fait, Portail, QuizReponse, RdvProfessionnel } from '../domain/types';
 
 export interface DemoState extends DemoData {
   portail: Portail | null;
@@ -15,21 +15,28 @@ export type DemoAction =
   | { type: 'AJOUTER_FAIT'; fait: Fait }
   | { type: 'VALIDER_FAIT'; id: string }
   | { type: 'AJOUTER_QUIZ'; reponse: QuizReponse }
-  | { type: 'BASCULER_RAPPEL'; id: string };
+  | { type: 'BASCULER_RAPPEL'; id: string }
+  | { type: 'PRENDRE_RDV_PRO'; rdv: RdvProfessionnel }
+  | { type: 'ANNULER_RDV_PRO'; id: string };
 // TODO : actions pour le plan d'actions, les RDV, l'alerte manuelle, la clôture…
 
-const CLE_STOCKAGE = 'paulo-demo-v1';
+// v2 : ajout des RDV pris par les familles et des recommandations
+const CLE_STOCKAGE = 'paulo-demo-v2';
 
 function etatInitial(): DemoState {
+  const neuf: DemoState = { ...creerDonneesDemo(), portail: null };
   const sauvegarde = localStorage.getItem(CLE_STOCKAGE);
   if (sauvegarde) {
     try {
-      return JSON.parse(sauvegarde) as DemoState;
+      const etat = JSON.parse(sauvegarde) as Partial<DemoState>;
+      // Une sauvegarde d'une ancienne forme (champ manquant) est ignorée : on repart du seed.
+      // Cas typique : un onglet ouvert pendant un rechargement à chaud a réenregistré l'ancien état.
+      if (Object.keys(neuf).every((cle) => cle in etat)) return etat as DemoState;
     } catch {
       /* données corrompues : on repart du seed */
     }
   }
-  return { ...creerDonneesDemo(), portail: null };
+  return neuf;
 }
 
 /** Recalcule score, niveau et raisons de tous les dossiers. */
@@ -64,6 +71,13 @@ function reducer(state: DemoState, action: DemoAction): DemoState {
       return {
         ...state,
         rappels: state.rappels.map((r) => (r.id === action.id ? { ...r, fait: !r.fait } : r)),
+      };
+    case 'PRENDRE_RDV_PRO':
+      return { ...state, rdvPros: [...state.rdvPros, action.rdv] };
+    case 'ANNULER_RDV_PRO':
+      return {
+        ...state,
+        rdvPros: state.rdvPros.map((r) => (r.id === action.id ? { ...r, statut: 'annule' as const } : r)),
       };
     default:
       return state;

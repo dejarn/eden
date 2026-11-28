@@ -2,13 +2,13 @@ import {
   Bell,
   BookOpen,
   CalendarClock,
+  CalendarDays,
   ClipboardList,
   FolderOpen,
   Home,
   LayoutDashboard,
   type LucideIcon,
   Phone,
-  User,
   Users,
 } from 'lucide-react';
 
@@ -31,8 +31,8 @@ export const navEtablissement: ItemNav[] = [
 
 export const navParent: ItemNav[] = [
   { to: '/parent', label: 'Accueil', icon: Home, end: true },
-  { to: '/parent/enfant/lea', label: 'Mon enfant', icon: User }, // TODO : lien dynamique si plusieurs enfants
-  { to: '/parent/quiz', label: 'Quiz', icon: ClipboardList },
+  { to: '/parent/enfants', label: 'Mes enfants', icon: Users },
+  { to: '/parent/rendez-vous', label: 'Rendez-vous', icon: CalendarDays },
   { to: '/parent/ressources', label: 'Ressources', icon: BookOpen },
-  { to: '/parent/annuaire', label: 'Contacts', icon: Phone },
+  { to: '/parent/contacts', label: 'Contacts', icon: Phone },
 ];

@@ -1,22 +1,30 @@
-// docs/frontend.md §7.4 a — style : docs/design.md
-import { ChevronRight, ClipboardList, LifeBuoy, MessageSquarePlus, User } from 'lucide-react';
+// Tableau de bord parent — docs/frontend.md §7.4 a, style : docs/design.md
+import { CalendarDays, CheckCircle2, History, Lightbulb, MessageSquare, MessageSquarePlus, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { AConstruire, CARTE_CLIQUABLE, Card, Encart3018, Pastille, classesBouton } from '../../components/ui';
+import { CarteEnfant, CarteRdv, TitreSection, dateCourte } from '../../components/parent';
+import { Card, Encart3018, EmptyState, classesBouton } from '../../components/ui';
 import { FormeSoleil, FormeSpirale } from '../../components/ui/Formes';
-import { etablissements, parentConnecteId, parents } from '../../data/etablissements';
-import { libelleParent } from '../../domain/risque';
+import { parentConnecteId, parents } from '../../data/etablissements';
 import { useDemo } from '../../store/DemoStore';
-import { getDossierEnfant, getEnfantsParent } from '../../store/selectors';
+import { getEleve, getEnfantsParent, getEvenementsRecentsParent, getProchainRdvParent, type EvenementParent } from '../../store/selectors';
 
-const FOCUS = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu focus-visible:ring-offset-4 focus-visible:ring-offset-fond';
+const ICONE_EVENEMENT: Record<EvenementParent['type'], typeof CalendarDays> = {
+  fait: MessageSquare,
+  signalement: MessageSquarePlus,
+  rdv: CalendarDays,
+  action: CheckCircle2,
+  recommandation: Lightbulb,
+};
 
 export default function AccueilParent() {
   const { state } = useDemo();
   const parent = parents.find((p) => p.id === parentConnecteId)!;
   const enfants = getEnfantsParent(state, parentConnecteId);
+  const prochainRdv = getProchainRdvParent(state, parentConnecteId);
+  const evenements = getEvenementsRecentsParent(state, parentConnecteId);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {/* En-tête dynamique (formes décoratives autorisées ici, design.md §4) */}
       <section className="relative isolate rounded-[2.5rem] bg-surface/50 py-8 pl-6 pr-28 md:px-10">
         <FormeSoleil className="absolute right-2 top-1/2 -z-10 w-24 -translate-y-1/2 md:right-6 md:w-32" />
@@ -25,49 +33,68 @@ export default function AccueilParent() {
           Bonjour {parent.civilite} {parent.nom}
         </h1>
         <p className="mt-2 animate-apparition text-lg text-muted">Nous sommes là pour vous accompagner.</p>
+        <Link to="/parent/signaler" className={`mt-6 animate-apparition ${classesBouton('paulo', 'primary')}`}>
+          <MessageSquarePlus size={20} aria-hidden /> Signaler un fait
+        </Link>
       </section>
 
-      {/* Mes enfants */}
       <section>
-        <h2 className="mb-4 font-titre text-xl font-semibold text-bleu">Mes enfants</h2>
+        <TitreSection icone={Users}>Mes enfants</TitreSection>
         <div className="grid gap-4 sm:grid-cols-2">
-          {enfants.map((e) => {
-            const d = getDossierEnfant(state, e.id);
-            const etab = etablissements.find((x) => x.id === e.etablissementId);
-            return (
-              <Link key={e.id} to={`/parent/enfant/${e.id}`} className={`group block animate-apparition rounded-3xl ${FOCUS}`}>
-                <Card className={`flex items-center gap-4 ${CARTE_CLIQUABLE.paulo}`}>
-                  <Pastille icone={User} ton="vert" taille="lg" />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-titre text-xl font-semibold text-bleu">{e.prenom}</p>
-                    <p className="text-muted">
-                      {e.classe}
-                      {etab && ` · ${etab.nom}`}
-                    </p>
-                    {d && <p className="mt-1 font-medium text-encre">{libelleParent(d.niveauRisque)}</p>}
-                  </div>
-                  <ChevronRight className="shrink-0 text-bleu transition group-hover:translate-x-1" aria-hidden />
-                </Card>
-              </Link>
-            );
-          })}
+          {enfants.map((e) => (
+            <div key={e.id} className="animate-apparition">
+              <CarteEnfant eleve={e} />
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Raccourcis */}
-      <section className="flex flex-wrap gap-3">
-        <Link to={`/parent/enfant/${enfants[0]?.id}/signaler`} className={classesBouton('paulo', 'primary')}>
-          <MessageSquarePlus size={20} aria-hidden /> Signaler un fait
-        </Link>
-        <Link to="/parent/quiz" className={classesBouton('paulo', 'secondary')}>
-          <ClipboardList size={20} aria-hidden /> Faire le point avec le quiz
-        </Link>
-        <Link to="/parent/ressources" className={classesBouton('paulo', 'secondary')}>
-          <LifeBuoy size={20} aria-hidden /> Je m’inquiète : que faire ?
-        </Link>
-      </section>
+      <div className="grid gap-10 lg:grid-cols-2">
+        <section>
+          <TitreSection
+            icone={CalendarDays}
+            action={
+              <Link to="/parent/rendez-vous" className={`rounded-full px-3 py-1 font-medium text-bleu hover:bg-bleu-light ${'focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu'}`}>
+                Tous mes rendez-vous
+              </Link>
+            }
+          >
+            Prochain rendez-vous
+          </TitreSection>
+          {prochainRdv ? <CarteRdv rdv={prochainRdv} /> : <EmptyState message="Aucun rendez-vous prévu pour le moment." />}
+        </section>
 
-      <AConstruire reference="§7.4 a" items={['Prochain RDV', 'Rappels visibles par la famille']} />
+        <section>
+          <TitreSection icone={History}>Éléments récents</TitreSection>
+          {evenements.length === 0 ? (
+            <EmptyState message="Rien de nouveau pour le moment." />
+          ) : (
+            <Card className="p-2">
+              <ul className="divide-y divide-fond">
+                {evenements.map((ev) => {
+                  const Icone = ICONE_EVENEMENT[ev.type];
+                  return (
+                    <li key={ev.id}>
+                      <Link
+                        to={ev.type === 'recommandation' ? '/parent/rendez-vous/prendre' : `/parent/enfants/${ev.eleveId}`}
+                        className="flex items-center gap-3 rounded-2xl px-4 py-3 hover:bg-fond/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu"
+                      >
+                        <Icone size={20} className="shrink-0 text-bleu" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-medium">{ev.texte}</span>
+                          <span className="text-sm text-muted">
+                            {getEleve(state, ev.eleveId)?.prenom} · {dateCourte(ev.date)}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          )}
+        </section>
+      </div>
 
       <Encart3018 />
     </div>

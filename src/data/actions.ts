@@ -1,5 +1,5 @@
 import type { ActionCatalogue, ActionPlan } from '../domain/types';
-import { dans } from './dates';
+import { dans, ilYA } from './dates';
 
 // Référentiel d'actions inspiré du protocole pHARe.
 // TODO : compléter jusqu'à environ 20 actions (docs/frontend.md §8)
@@ -15,5 +15,7 @@ export const actionsCatalogue: ActionCatalogue[] = [
 ];
 
 export const creerActions = (): ActionPlan[] => [
+  { id: 'ap-lea1', dossierId: 'lea', catalogueId: 'a-famille-48h', libelle: 'Informer la famille sous 48 h', statut: 'faite', responsable: 'Mme Martin', echeance: ilYA(5), partageFamille: true },
+  { id: 'ap-lea2', dossierId: 'lea', catalogueId: 'a-securite', libelle: 'Mettre en sécurité l’élève', statut: 'en_cours', responsable: 'Vie scolaire', echeance: dans(5), partageFamille: true },
   { id: 'ap1', dossierId: 'noah', catalogueId: 'a-securite', libelle: 'Mettre en sécurité l’élève', statut: 'en_cours', responsable: 'Vie scolaire', echeance: dans(7), partageFamille: true },
 ];

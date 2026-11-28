@@ -62,7 +62,7 @@ export function Checklist() {
         );
       })}
 
-      <AConstruire reference="§7.6" items={['Accordéons par catégorie', 'CTA « Faites le quiz » / « Contactez l’établissement » selon le nombre de signaux cochés']} />
+      <AConstruire reference="§7.6" items={['Accordéons par catégorie', 'CTA « Faites le point » / « Contactez l’établissement » selon le nombre de signaux cochés']} />
     </div>
   );
 }

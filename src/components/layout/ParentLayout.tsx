@@ -110,7 +110,7 @@ export function ParentLayout() {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `group flex min-h-11 flex-col items-center gap-0.5 rounded-2xl px-2 py-1 text-xs font-medium ${FOCUS} focus-visible:ring-bleu ${
+                  `group flex min-h-11 flex-col items-center gap-0.5 whitespace-nowrap rounded-2xl px-1 py-1 text-[0.7rem] font-medium ${FOCUS} focus-visible:ring-bleu ${
                     isActive ? 'text-bleu' : 'text-muted'
                   }`
                 }

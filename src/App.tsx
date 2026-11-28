@@ -17,9 +17,13 @@ import { Export, RappelsOnglet, RendezVousOnglet, Synthese } from './pages/etabl
 import DossierLayout from './pages/etablissement/dossier/DossierLayout';
 import Journal from './pages/etablissement/dossier/Journal';
 import AccueilParent from './pages/parent/AccueilParent';
-import { AnnuaireParent, QuizParent, RessourcesParent } from './pages/parent/OutilsParent';
+import FicheEnfant from './pages/parent/FicheEnfant';
+import MesEnfants from './pages/parent/MesEnfants';
+import MesRendezVous from './pages/parent/MesRendezVous';
+import PrendreRdv from './pages/parent/PrendreRdv';
+import Reservation from './pages/parent/Reservation';
+import { ContactsParent, FaireLePoint, ReagirParent, RessourcesParent, SignauxParent } from './pages/parent/Ressources';
 import SignalerFait from './pages/parent/SignalerFait';
-import SuiviEnfant from './pages/parent/SuiviEnfant';
 
 export default function App() {
   return (
@@ -69,11 +73,18 @@ export default function App() {
         }
       >
         <Route index element={<AccueilParent />} />
-        <Route path="enfant/:id" element={<SuiviEnfant />} />
-        <Route path="enfant/:id/signaler" element={<SignalerFait />} />
-        <Route path="quiz" element={<QuizParent />} />
+        <Route path="enfants" element={<MesEnfants />} />
+        <Route path="enfants/:id" element={<FicheEnfant />} />
+        <Route path="enfants/:id/signaler" element={<SignalerFait />} />
+        <Route path="signaler" element={<SignalerFait />} />
+        <Route path="rendez-vous" element={<MesRendezVous />} />
+        <Route path="rendez-vous/prendre" element={<PrendreRdv />} />
+        <Route path="rendez-vous/prendre/:partenaireId" element={<Reservation />} />
         <Route path="ressources" element={<RessourcesParent />} />
-        <Route path="annuaire" element={<AnnuaireParent />} />
+        <Route path="ressources/signaux" element={<SignauxParent />} />
+        <Route path="ressources/faire-le-point" element={<FaireLePoint />} />
+        <Route path="ressources/reagir" element={<ReagirParent />} />
+        <Route path="contacts" element={<ContactsParent />} />
       </Route>
     </Routes>
   );

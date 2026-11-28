@@ -88,6 +88,35 @@ export interface RendezVous {
   pointsAAborder: string[];
   compteRendu?: string;
   partageFamille: boolean;
+  annule?: boolean;
+}
+
+/** Rendez-vous pris par la famille auprès d’un partenaire — docs/frontend.md §7.4 g. */
+export interface RdvProfessionnel {
+  id: string;
+  parentId: string;
+  eleveId: string;
+  partenaireId: string;
+  date: string; // créneau choisi
+  motif: string;
+  note?: string;
+  statut: 'confirme' | 'annule'; // « passé » se déduit de la date
+}
+
+/** L’établissement oriente la famille vers un partenaire — docs/frontend.md §7.7. */
+export interface Recommandation {
+  id: string;
+  dossierId: string;
+  partenaireId: string;
+  date: string;
+  par: string;
+  message?: string;
+}
+
+export interface QuestionFaq {
+  id: string;
+  question: string;
+  reponse: string;
 }
 
 export interface Rappel {
@@ -134,6 +163,9 @@ export interface Partenaire {
   email?: string;
   site?: string;
   gratuit: boolean;
+  adresse?: string;
+  /** Réservable dans « Prendre rendez-vous » (portail parents). */
+  rdvEnLigne: boolean;
 }
 
 export interface QuizQuestion {
@@ -172,4 +204,6 @@ export interface DemoData {
   rappels: Rappel[];
   actions: ActionPlan[];
   quizReponses: QuizReponse[];
+  rdvPros: RdvProfessionnel[];
+  recommandations: Recommandation[];
 }

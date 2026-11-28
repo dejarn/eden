@@ -7,6 +7,7 @@ import { creerFaits, creerNotes } from './faits';
 import { creerQuizReponses } from './quiz';
 import { creerRappels } from './rappels';
 import { creerRendezVous } from './rendezvous';
+import { creerRdvPros, creerRecommandations } from './rendezvousPro';
 import { creerDossiers, creerSituations } from './situations';
 
 /** Génère un jeu de données neuf, avec des dates relatives à aujourd'hui. */
@@ -29,5 +30,7 @@ export function creerDonneesDemo(): DemoData {
     rappels: creerRappels(),
     actions: creerActions(),
     quizReponses,
+    rdvPros: creerRdvPros(),
+    recommandations: creerRecommandations(),
   };
 }
