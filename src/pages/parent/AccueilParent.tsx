@@ -18,9 +18,9 @@ export default function AccueilParent() {
   return (
     <div className="space-y-8">
       {/* En-tête dynamique (formes décoratives autorisées ici, design.md §4) */}
-      <section className="relative isolate overflow-hidden rounded-[2.5rem] bg-surface/50 px-6 py-8 md:px-10">
-        <FormeSoleil className="absolute -right-8 -top-10 -z-10 w-36 md:w-44" />
-        <FormeSpirale className="absolute -bottom-8 right-28 -z-10 hidden w-24 md:block" />
+      <section className="relative isolate rounded-[2.5rem] bg-surface/50 py-8 pl-6 pr-28 md:px-10">
+        <FormeSoleil className="absolute right-2 top-1/2 -z-10 w-24 -translate-y-1/2 md:right-6 md:w-32" />
+        <FormeSpirale className="absolute bottom-3 right-44 -z-10 hidden w-16 md:block" />
         <h1 className="animate-apparition font-titre text-3xl font-semibold text-bleu md:text-4xl">
           Bonjour {parent.civilite} {parent.nom}
         </h1>
