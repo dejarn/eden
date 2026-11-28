@@ -1,30 +1,36 @@
-// Layout commun aux deux portails — voir docs/frontend.md §7.3 et §7.4
+// Layouts des portails — voir docs/frontend.md §7.3 et §7.4
+// Le portail parents a sa propre mise en page (charte Paulo, design.md §7.1).
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LogOut, RotateCcw } from 'lucide-react';
-import { etablissements, parentConnecteId, parents, utilisateurEtablissement } from '../../data/etablissements';
+import { etablissements, utilisateurEtablissement } from '../../data/etablissements';
 import type { Portail } from '../../domain/types';
 import { useDemo } from '../../store/DemoStore';
-import { Button } from '../ui';
+import { Button, CharteProvider } from '../ui';
 import { DemoFooter, DemoSwitcher } from './Demo';
-import { navEtablissement, navParent } from './navigation';
+import { navEtablissement } from './navigation';
+import { ParentLayout } from './ParentLayout';
 
 // Classes complètes (pas de concaténation dynamique, pour que Tailwind les détecte)
-const THEME: Record<Portail, { barre: string; actif: string; titre: string }> = {
-  etablissement: { barre: 'bg-primary', actif: 'bg-primary-light text-primary', titre: 'Espace établissement' },
-  parent: { barre: 'bg-secondary', actif: 'bg-secondary-light text-secondary', titre: 'Espace parents' },
-};
+const theme = { barre: 'bg-primary', actif: 'bg-primary-light text-primary', titre: 'Espace établissement' };
 
 export function PortalLayout({ portail }: { portail: Portail }) {
+  return portail === 'parent' ? (
+    <CharteProvider charte="paulo">
+      <ParentLayout />
+    </CharteProvider>
+  ) : (
+    <CharteProvider charte="etablissement">
+      <EtablissementLayout />
+    </CharteProvider>
+  );
+}
+
+/** Portail établissement : thème actuel, refonte en cours (WIP). */
+function EtablissementLayout() {
   const { dispatch } = useDemo();
   const navigate = useNavigate();
-  const theme = THEME[portail];
-  const nav = portail === 'etablissement' ? navEtablissement : navParent;
-
-  const parent = parents.find((p) => p.id === parentConnecteId)!;
-  const sousTitre =
-    portail === 'etablissement'
-      ? `${etablissements[0].nom} · ${utilisateurEtablissement.civilite} ${utilisateurEtablissement.nom}`
-      : `${parent.civilite} ${parent.prenom} ${parent.nom}`;
+  const nav = navEtablissement;
+  const sousTitre = `${etablissements[0].nom} · ${utilisateurEtablissement.civilite} ${utilisateurEtablissement.nom}`;
 
   const deconnexion = () => {
     dispatch({ type: 'DECONNEXION' });
@@ -32,7 +38,7 @@ export function PortalLayout({ portail }: { portail: Portail }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-fond-etab text-slate-800">
       {/* Topbar */}
       <header className={`${theme.barre} no-print text-white`}>
         <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">

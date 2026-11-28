@@ -1,15 +1,16 @@
 // Quiz de détection (partagé entre portails) — docs/frontend.md §7.5
 import { quizQuestions } from '../../data/quiz';
-import { AConstruire, Card } from '../ui';
+import { AConstruire, Card, useCharte } from '../ui';
 
 export function Quiz({ repondant }: { repondant: 'parent' | 'personnel' }) {
+  const paulo = useCharte() === 'paulo';
   return (
     <div className="space-y-4">
       <Card>
         <p className="text-sm text-muted">
           Question 1 / {quizQuestions.length} · {quizQuestions[0].theme}
         </p>
-        <p className="mt-2 text-lg font-medium">{quizQuestions[0][repondant]}</p>
+        <p className={paulo ? 'mt-2 font-titre text-xl font-semibold text-bleu' : 'mt-2 text-lg font-medium'}>{quizQuestions[0][repondant]}</p>
       </Card>
       <AConstruire
         reference="§7.5"

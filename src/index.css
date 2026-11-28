@@ -3,5 +3,15 @@
 @tailwind utilities;
 
 body {
-  @apply bg-fond text-slate-800 font-sans antialiased;
+  @apply bg-fond text-encre font-sans antialiased;
+}
+
+/* docs/design.md §8 : aucune animation si l'utilisateur l'a demandé */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

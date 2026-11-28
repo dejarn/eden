@@ -1,7 +1,9 @@
 // Signaler un fait — docs/frontend.md §7.4 c
+// Écran sensible : charte Paulo sobre, sans formes décoratives ni animation (design.md §1).
 import { useState } from 'react';
+import { HeartHandshake } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { AConstruire, Button, Card, PageHeader } from '../../components/ui';
+import { AConstruire, Button, Encart, PageHeader, classesBouton } from '../../components/ui';
 import { useDemo } from '../../store/DemoStore';
 import { getDossierEnfant } from '../../store/selectors';
 
@@ -35,13 +37,14 @@ export default function SignalerFait() {
 
   if (envoye) {
     return (
-      <Card className="mx-auto max-w-lg text-center">
-        <p className="text-lg font-medium">Merci.</p>
-        <p className="mt-1 text-slate-600">L’équipe de l’établissement a été informée et reviendra vers vous.</p>
-        <Link to={`/parent/enfant/${id}`} className="mt-4 inline-block font-medium text-secondary underline">
-          Retour au suivi
-        </Link>
-      </Card>
+      <div className="mx-auto max-w-lg">
+        <Encart ton="positif" icone={HeartHandshake} titre="Merci.">
+          <p>L’équipe de l’établissement a été informée et reviendra vers vous.</p>
+          <Link to={`/parent/enfant/${id}`} className={`mt-4 ${classesBouton('paulo', 'secondary')}`}>
+            Retour au suivi
+          </Link>
+        </Encart>
+      </div>
     );
   }
 
@@ -53,7 +56,7 @@ export default function SignalerFait() {
           reference="§7.4 c"
           items={['Étape 1 : Quand et où ?', 'Étape 2 : Que s’est-il passé ? (nature avec pictos, description avec exemples)', 'Étape 3 : Pièces jointes et confirmation']}
         />
-        <Button variant="secondary" onClick={simulerSignalement}>
+        <Button onClick={simulerSignalement}>
           Envoyer un signalement d’exemple (squelette)
         </Button>
       </div>

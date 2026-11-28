@@ -1,8 +1,10 @@
 // Suivi de mon enfant (vue partielle) ⭐ vue de démo — docs/frontend.md §7.4 b
 // Règle : jamais de notes internes, de faits internes, de score ni d'autres élèves.
+// Écran sensible : charte Paulo sobre, sans formes décoratives ni animation (design.md §1).
 import { format, parseISO } from 'date-fns';
+import { CalendarDays, CheckCircle2, Clock, MessageSquarePlus, MessagesSquare } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { AConstruire, Badge, Card, EmptyState, PageHeader } from '../../components/ui';
+import { AConstruire, Badge, Card, EmptyState, PageHeader, Pastille, classesBouton } from '../../components/ui';
 import { libelleParent } from '../../domain/risque';
 import { useDemo } from '../../store/DemoStore';
 import { getDossierEnfant, getEleve, getFaitsVisiblesParent, getRdvVisiblesParent } from '../../store/selectors';
@@ -25,21 +27,23 @@ export default function SuiviEnfant() {
         titre={`Suivi de ${eleve.prenom}`}
         sousTitre={`${libelleParent(dossier.niveauRisque)} · Référente : Mme Martin`}
         actions={
-          <Link to={`/parent/enfant/${id}/signaler`} className="rounded-xl bg-secondary px-4 py-2 font-medium text-white">
-            Signaler un nouveau fait
+          <Link to={`/parent/enfant/${id}/signaler`} className={classesBouton('paulo', 'primary')}>
+            <MessageSquarePlus size={20} aria-hidden /> Signaler un nouveau fait
           </Link>
         }
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-3 font-semibold">Rendez-vous</h2>
+          <h2 className="mb-4 flex items-center gap-3 font-titre text-lg font-semibold text-bleu">
+            <Pastille icone={CalendarDays} ton="vert" /> Rendez-vous
+          </h2>
           {rdvs.length === 0 ? (
-            <p className="text-sm text-muted">Aucun rendez-vous prévu.</p>
+            <p className="text-muted">Aucun rendez-vous prévu pour le moment.</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="space-y-3">
               {rdvs.map((r) => (
-                <li key={r.id} className="text-sm">
+                <li key={r.id} className="rounded-2xl bg-fond/60 px-4 py-3">
                   <span className="font-medium">{format(parseISO(r.date), 'dd/MM/yyyy HH:mm')}</span> · {r.participants.join(', ')}
                 </li>
               ))}
@@ -48,19 +52,27 @@ export default function SuiviEnfant() {
         </Card>
 
         <Card>
-          <h2 className="mb-3 font-semibold">Faits partagés et signalements</h2>
+          <h2 className="mb-4 flex items-center gap-3 font-titre text-lg font-semibold text-bleu">
+            <Pastille icone={MessagesSquare} ton="vert" /> Faits partagés et signalements
+          </h2>
           <ul className="space-y-3">
             {faits.map((f) => (
-              <li key={f.id} className="text-sm">
-                <div className="flex items-center gap-2">
+              <li key={f.id} className="rounded-2xl bg-fond/60 px-4 py-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{format(parseISO(f.date), 'dd/MM/yyyy')}</span>
                   {f.source === 'famille' && (
-                    <Badge className="bg-secondary-light text-secondary">
-                      {f.statut === 'valide' ? 'Pris en compte' : 'En attente de lecture'}
-                    </Badge>
+                    f.statut === 'valide' ? (
+                      <Badge className="bg-jaune-light text-encre">
+                        <CheckCircle2 size={14} aria-hidden /> Pris en compte
+                      </Badge>
+                    ) : (
+                      <Badge className="bg-bleu-light text-bleu">
+                        <Clock size={14} aria-hidden /> En attente de lecture
+                      </Badge>
+                    )
                   )}
                 </div>
-                <p>{f.description}</p>
+                <p className="mt-1">{f.description}</p>
               </li>
             ))}
           </ul>
