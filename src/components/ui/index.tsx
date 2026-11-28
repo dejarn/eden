@@ -1,4 +1,4 @@
-// Composants de base — voir docs/frontend.md §3.4
+// Composants de base — voir docs/frontend.md §3.1 (styles : docs/design.md §7)
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Hammer } from 'lucide-react';
 

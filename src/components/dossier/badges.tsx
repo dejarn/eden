@@ -3,7 +3,7 @@ import { LIBELLE_NIVEAU } from '../../domain/risque';
 import type { NiveauRisque, Role, Visibilite } from '../../domain/types';
 import { Badge } from '../ui';
 
-// La couleur n'est jamais le seul indicateur : libellé + icône — §3.4 / §10
+// La couleur n'est jamais le seul indicateur : libellé + icône — frontend.md §3.1 / §10, design.md §2.4
 
 const STYLE_RISQUE: Record<NiveauRisque, string> = {
   faible: 'bg-risk-low-light text-risk-low',

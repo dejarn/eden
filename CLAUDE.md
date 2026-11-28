@@ -1,7 +1,7 @@
 # Paulo : maquette front (Startup Weekend)
 
 Maquette cliquable d'une plateforme de suivi du harcèlement scolaire. **Front uniquement, pas de back-end**, données 100 % fictives.
-Les docs de conception font foi : [docs/vision.md](docs/vision.md) (produit, scénario de démo) et [docs/frontend.md](docs/frontend.md) (écrans, modèle, routes ; les §x cités dans le code y renvoient).
+Les docs de conception font foi : [docs/vision.md](docs/vision.md) (produit, scénario de démo), [docs/frontend.md](docs/frontend.md) (écrans, modèle, routes ; les §x cités dans le code y renvoient) et [docs/design.md](docs/design.md) (charte UI : couleurs, typographie, formes, mascotte).
 
 ## Commandes
 ```bash

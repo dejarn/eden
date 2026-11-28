@@ -11,7 +11,7 @@
 |---|---|---|
 | Build | **Vite** | Démarrage instantané, `npm run dev` |
 | UI | **React 18** + **TypeScript** | Les types servent aussi de modèle de données (section 4) |
-| Style | **Tailwind CSS** | Les design tokens sont définis dans `tailwind.config` (section 3) |
+| Style | **Tailwind CSS** | Les design tokens sont définis dans `tailwind.config.js`, d'après [design.md](design.md) |
 | Routing | **React Router v6** | Un sous-arbre de routes par portail |
 | Icônes | **lucide-react** | |
 | Graphiques | **Recharts** (optionnel) | Évolution du score de risque, faits par semaine |
@@ -50,6 +50,7 @@ src/
 │   ├── layout/                # PortalLayout, Sidebar, Topbar, MobileNav
 │   ├── dossier/               # FaitCard, Timeline, RisqueBadge, ActionItem, RdvCard…
 │   └── shared/                # Checklist, Quiz, AnnuaireList, ExportPreview
+├── assets/                    # Images (paulo.png : la mascotte)
 ├── pages/
 │   ├── public/                # Accueil, Login établissement, Login parent
 │   ├── etablissement/         # Pages du portail établissement
@@ -62,32 +63,15 @@ src/
 
 ## 3. Design system
 
-### 3.1 Ton visuel
-Le ton est **rassurant et bienveillant**. On privilégie les couleurs douces et les coins arrondis, on garde beaucoup d'espace blanc et on évite le rouge vif. Le vocabulaire n'est jamais stigmatisant.
+La charte graphique (couleurs, typographie, formes, pictogrammes, mascotte, styles des composants) est décrite dans **[design.md](design.md), qui fait foi**. Elle s'applique à l'accueil public et au portail parents.
 
-### 3.2 Couleurs (tokens Tailwind)
+Le portail établissement est en cours de refonte : il garde son thème actuel (tokens `primary`, `fond`, `muted` et `risk-*` de `tailwind.config.js`) jusqu'à ce que sa charte soit décidée.
 
-| Token | Usage | Valeur indicative |
-|---|---|---|
-| `primary` | Actions principales, liens, portail établissement | Bleu-vert apaisant `#2F7F86` |
-| `secondary` | Portail parents (pour distinguer les deux espaces) | Violet doux `#6B5FA8` |
-| `surface` | Fonds de cartes | `#FFFFFF` sur fond `#F6F7F9` |
-| `risk-low` | Risque faible | Vert sauge `#5FA37A` |
-| `risk-medium` | Risque modéré | Ambre `#E0A030` |
-| `risk-high` | Risque élevé | Corail profond `#D0604F` (pas de rouge pur) |
-| `muted` | Textes secondaires, éléments internes | Gris `#6B7280` |
-
-Chaque portail a sa **couleur d'accent** (primary ou secondary) dans la topbar et la sidebar. On sait ainsi immédiatement dans quel espace on se trouve.
-
-### 3.3 Typographie
-- Police **Inter** (ou la police système), en 16 px minimum pour le corps du texte.
-- Titres : `text-2xl` pour la page, `text-lg` pour une section.
-
-### 3.4 Composants clés
+### 3.1 Composants clés
 
 | Composant | Description |
 |---|---|
-| `RisqueBadge` | Pastille du niveau de risque : couleur + libellé (« Préoccupation élevée ») + icône. La couleur n'est jamais le seul indicateur |
+| `RisqueBadge` | Pastille du niveau de risque : couleur + libellé (« Préoccupation élevée ») + icône. La couleur n'est jamais le seul indicateur (couleurs : design.md §2.4) |
 | `RoleBadge` | « Élève ciblé », « Auteur présumé », « Témoin », avec une couleur neutre pour chacun |
 | `VisibiliteTag` | 🔒 « Interne » ou 👁 « Partagé avec la famille » |
 | `FaitCard` | Un fait du journal : date, nature, gravité, source, extrait, visibilité, pièces jointes |
@@ -238,7 +222,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 ## 7. Spécification des écrans
 
 ### 7.1 Accueil (`/`)
-- Hero avec une phrase de mission et deux grandes cartes : **« Je fais partie d'un établissement »** et **« Je suis parent »**.
+- Hero avec Paulo, la mascotte (design.md §6), une phrase de mission et deux grandes cartes : **« Je fais partie d'un établissement »** et **« Je suis parent »**.
 - Bloc « Reconnaître les signaux », qui renvoie vers la checklist publique.
 - Bandeau permanent **« Urgence ou besoin de parler ? 3018 »**.
 - En pied de page, la mention « Démonstration : données fictives ».
@@ -306,7 +290,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 ### 7.4 Portail parents
 
-**Layout** : pensé **pour le mobile aussi**, avec une barre de navigation en bas sur mobile (Accueil, Mon enfant, Quiz, Ressources, Contacts) et une sidebar sur ordinateur. Couleur d'accent `secondary`. Le ton est encore plus chaleureux et pédagogique.
+**Layout** : pensé **pour le mobile aussi**, avec une barre de navigation en bas sur mobile (Accueil, Mon enfant, Quiz, Ressources, Contacts) et une sidebar sur ordinateur (style : design.md §7.1). Le ton est encore plus chaleureux et pédagogique.
 
 #### a) Accueil parent (`/parent`)
 - « Bonjour M. Durand », suivi d'une carte par enfant (prénom, classe, état du suivi en libellé adouci).
@@ -389,7 +373,7 @@ Les dates sont **relatives à la date du jour** (`subDays(new Date(), n)`), pour
 ## 10. Exigences transverses
 
 - **Responsive** : le portail parents fonctionne de 360 px à l'ordinateur. Le portail établissement est optimisé à partir de 1024 px et reste utilisable sur tablette.
-- **Accessibilité** : contraste AA, focus visible, libellés sur tous les champs, niveaux de risque indiqués par du texte et une icône en plus de la couleur, navigation au clavier dans le quiz.
+- **Accessibilité** (détail : design.md §2.3 et §9) : contraste AA, focus visible, libellés sur tous les champs, niveaux de risque indiqués par du texte et une icône en plus de la couleur, navigation au clavier dans le quiz.
 - **Langue** : français uniquement, dates au format `dd/MM/yyyy` et formulations relatives (« il y a 3 jours »).
 - **Microcopie** : on écrit « élève ciblé » et « auteur présumé », jamais « victime » ni « harceleur » dans l'interface. On garde des formulations factuelles et des messages d'état vide encourageants.
 - **Mentions** : le bandeau « Démonstration : données fictives » reste toujours visible dans le pied de page.
