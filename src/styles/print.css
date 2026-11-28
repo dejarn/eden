@@ -1,0 +1,7 @@
+/* Mise en page de l'export PDF (window.print) — voir docs/frontend.md §7.3 g */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-page { box-shadow: none; border: none; width: 100%; padding: 0; }
+  @page { size: A4; margin: 15mm; }
+}

@@ -1,0 +1,175 @@
+// Modèle de données de la maquette — voir docs/frontend.md §4
+
+export type Role = 'cible' | 'auteur_presume' | 'temoin';
+export type NiveauRisque = 'faible' | 'modere' | 'eleve';
+export type Visibilite = 'interne' | 'partage';
+export type NatureFait = 'verbal' | 'physique' | 'cyber' | 'exclusion' | 'materiel' | 'autre';
+export type SourceFait = 'personnel' | 'famille' | 'eleve' | 'temoin';
+export type Portail = 'etablissement' | 'parent';
+
+export interface Etablissement {
+  id: string;
+  nom: string;
+  type: 'college' | 'lycee' | 'ecole';
+  ville: string;
+  academie: string;
+}
+
+export interface Utilisateur {
+  id: string;
+  prenom: string;
+  nom: string;
+  civilite: string;
+  fonction?: string;
+}
+
+export interface Eleve {
+  id: string;
+  etablissementId: string;
+  prenom: string;
+  nom: string;
+  classe: string;
+  dateNaissance: string;
+  parentIds: string[];
+}
+
+export interface Situation {
+  id: string;
+  etablissementId: string;
+  titre: string;
+  dateOuverture: string;
+  statut: 'ouverte' | 'en_suivi' | 'cloturee';
+  dossierIds: string[];
+}
+
+export interface Dossier {
+  id: string;
+  eleveId: string;
+  situationId: string;
+  role: Role;
+  niveauRisque: NiveauRisque;
+  scoreRisque: number; // 0–100
+  raisonsRisque: string[];
+  alerteManuelle?: { par: string; date: string; motif: string };
+  referentId: string;
+}
+
+export interface Fait {
+  id: string;
+  dossierId: string;
+  date: string; // ISO
+  lieu: string;
+  nature: NatureFait;
+  gravite: 1 | 2 | 3; // 1 = mineur, 3 = grave
+  description: string;
+  source: SourceFait;
+  temoins?: string[];
+  piecesJointes?: { nom: string; type: string }[];
+  visibilite: Visibilite;
+  statut: 'valide' | 'a_valider'; // un fait signalé par la famille est « à valider »
+  auteurSaisie: string;
+}
+
+/** Jamais visible côté parent. */
+export interface NoteInterne {
+  id: string;
+  dossierId: string;
+  date: string;
+  auteur: string;
+  texte: string;
+}
+
+export interface RendezVous {
+  id: string;
+  dossierId: string;
+  date: string;
+  type: 'famille' | 'eleve' | 'equipe' | 'partenaire';
+  participants: string[];
+  pointsAAborder: string[];
+  compteRendu?: string;
+  partageFamille: boolean;
+}
+
+export interface Rappel {
+  id: string;
+  dossierId: string;
+  date: string;
+  titre: string;
+  type: 'rdv' | 'controle_rechute' | 'relance_famille' | 'relance_partenaire';
+  fait: boolean;
+  visibleFamille: boolean;
+}
+
+export type CategorieAction = 'securite' | 'entretien' | 'mpp' | 'famille' | 'classe' | 'partenaire' | 'rechute';
+
+/** Référentiel d'actions (inspiré du protocole pHARe). */
+export interface ActionCatalogue {
+  id: string;
+  libelle: string;
+  description: string;
+  roles: Role[];
+  niveauMin: NiveauRisque;
+  categorie: CategorieAction;
+}
+
+/** Action affectée à un dossier. */
+export interface ActionPlan {
+  id: string;
+  dossierId: string;
+  catalogueId: string;
+  libelle: string;
+  statut: 'suggeree' | 'a_faire' | 'en_cours' | 'faite';
+  responsable: string;
+  echeance: string;
+  partageFamille: boolean;
+}
+
+export interface Partenaire {
+  id: string;
+  nom: string;
+  type: 'psychologue' | 'avocat' | 'association' | 'mediateur' | 'numerique' | 'medical' | 'national';
+  description: string;
+  zone: string;
+  telephone: string;
+  email?: string;
+  site?: string;
+  gratuit: boolean;
+}
+
+export interface QuizQuestion {
+  id: string;
+  theme: string;
+  parent: string; // formulation « Votre enfant… »
+  personnel: string; // formulation « L'élève… »
+}
+
+export interface QuizReponse {
+  id: string;
+  eleveId: string;
+  repondant: 'parent' | 'personnel';
+  date: string;
+  reponses: Record<string, number>; // 0–3 par question
+  score: number; // 0–100
+  niveau: NiveauRisque;
+}
+
+export interface SignalChecklist {
+  id: string;
+  categorie: 'physique' | 'scolaire' | 'emotionnel' | 'social' | 'numerique';
+  cote: 'cible' | 'auteur';
+  libelle: string;
+}
+
+/** Données modifiables pendant la démo (persistées dans localStorage). */
+export interface DemoData {
+  etablissements: Etablissement[];
+  eleves: Eleve[];
+  situations: Situation[];
+  dossiers: Dossier[];
+  faits: Fait[];
+  notes: NoteInterne[];
+  rendezVous: RendezVous[];
+  rappels: Rappel[];
+  actions: ActionPlan[];
+  quizReponses: QuizReponse[];
+}
