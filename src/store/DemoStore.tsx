@@ -18,7 +18,7 @@ export type DemoAction =
   | { type: 'BASCULER_RAPPEL'; id: string };
 // TODO : actions pour le plan d'actions, les RDV, l'alerte manuelle, la clôture…
 
-const CLE_STOCKAGE = 'eden-demo-v1';
+const CLE_STOCKAGE = 'paulo-demo-v1';
 
 function etatInitial(): DemoState {
   const sauvegarde = localStorage.getItem(CLE_STOCKAGE);

@@ -37,7 +37,7 @@ export function PortalLayout({ portail }: { portail: Portail }) {
       <header className={`${theme.barre} no-print text-white`}>
         <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
           <div>
-            <p className="text-lg font-semibold">Eden · {theme.titre}</p>
+            <p className="text-lg font-semibold">Paulo · {theme.titre}</p>
             <p className="text-sm text-white/80">{sousTitre}</p>
           </div>
           <div className="flex items-center gap-1">

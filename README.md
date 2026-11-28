@@ -1,4 +1,4 @@
-# Eden : maquette de démonstration
+# Paulo : maquette de démonstration
 
 Maquette front (sans back-end) d'une plateforme de suivi des situations de harcèlement scolaire. Elle a deux portails : **établissement** et **parents**. Toutes les données sont fictives.
 
