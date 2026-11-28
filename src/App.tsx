@@ -9,11 +9,11 @@ import PageIntrouvable from './pages/public/PageIntrouvable';
 import SignauxPublic from './pages/public/SignauxPublic';
 import Alertes from './pages/etablissement/Alertes';
 import { AnnuaireEtablissement, QuizEtablissement, RessourcesEtablissement } from './pages/etablissement/Outils';
-import Rappels from './pages/etablissement/Rappels';
+import Agenda from './pages/etablissement/Agenda';
 import Situations from './pages/etablissement/Situations';
 import TableauDeBord from './pages/etablissement/TableauDeBord';
 import Actions from './pages/etablissement/dossier/Actions';
-import { Export, RappelsOnglet, RendezVousOnglet, Synthese } from './pages/etablissement/dossier/AutresOnglets';
+import { RendezVousOnglet, Synthese } from './pages/etablissement/dossier/AutresOnglets';
 import DossierLayout from './pages/etablissement/dossier/DossierLayout';
 import Journal from './pages/etablissement/dossier/Journal';
 import AccueilParent from './pages/parent/AccueilParent';
@@ -54,11 +54,9 @@ export default function App() {
           <Route path="journal" element={<Journal />} />
           <Route path="actions" element={<Actions />} />
           <Route path="rdv" element={<RendezVousOnglet />} />
-          <Route path="rappels" element={<RappelsOnglet />} />
-          <Route path="export" element={<Export />} />
         </Route>
-        <Route path="rappels" element={<Rappels />} />
-        <Route path="quiz" element={<QuizEtablissement />} />
+        <Route path="agenda" element={<Agenda />} />
+        <Route path="questionnaire" element={<QuizEtablissement />} />
         <Route path="ressources" element={<RessourcesEtablissement />} />
         <Route path="annuaire" element={<AnnuaireEtablissement />} />
       </Route>

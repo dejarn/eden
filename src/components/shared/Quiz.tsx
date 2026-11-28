@@ -1,4 +1,4 @@
-// Quiz de détection (partagé entre portails) — docs/frontend.md §7.5
+// Questionnaire de repérage (« Faire le point » côté parents), partagé entre portails — docs/frontend.md §7.5
 import { quizQuestions } from '../../data/quiz';
 import { AConstruire, Card, useCharte } from '../ui';
 

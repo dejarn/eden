@@ -44,7 +44,7 @@ export const getActionsVisiblesParent = (s: DemoState, dossierId: string) =>
 export const getCreneauxPris = (s: DemoState, partenaireId: string) =>
   s.rdvPros.filter((r) => r.partenaireId === partenaireId && r.statut === 'confirme').map((r) => r.date);
 
-/** Recommandations du collège pour les enfants du parent. */
+/** Recommandations de l’établissement pour les enfants du parent. */
 export const getRecommandationsParent = (s: DemoState, parentId: string) => {
   const enfants = getEnfantsParent(s, parentId).map((e) => e.id);
   return s.recommandations.filter((r) => {
@@ -133,7 +133,7 @@ export const getEvenementsRecentsParent = (s: DemoState, parentId: string, nombr
   }
   for (const r of getRecommandationsParent(s, parentId)) {
     const d = getDossier(s, r.dossierId)!;
-    evts.push({ id: r.id, date: r.date, eleveId: d.eleveId, type: 'recommandation', texte: 'Le collège vous recommande un professionnel' });
+    evts.push({ id: r.id, date: r.date, eleveId: d.eleveId, type: 'recommandation', texte: 'L’établissement vous recommande un professionnel' });
   }
   const maintenant = new Date().toISOString();
   return evts

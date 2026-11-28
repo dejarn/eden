@@ -1,4 +1,4 @@
-// Journal de suivi ⭐ vue de démo — docs/frontend.md §7.3 d
+// Journal ⭐ vue de démo — docs/frontend.md §7.3 e
 import { format, parseISO } from 'date-fns';
 import { VisibiliteTag } from '../../../components/dossier/badges';
 import { AConstruire, Badge, Button, Card } from '../../../components/ui';
@@ -39,7 +39,7 @@ export default function Journal() {
       </ol>
 
       <AConstruire
-        reference="§7.3 d"
+        reference="§7.3 e"
         items={[
           'Timeline mêlant faits, RDV et actions (composants FaitCard + Timeline)',
           'Filtres nature / gravité / source / visibilité / période',

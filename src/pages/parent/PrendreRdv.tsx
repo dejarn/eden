@@ -40,7 +40,7 @@ export default function PrendreRdv() {
 
       {recos.length > 0 && (
         <section>
-          <TitreSection icone={Lightbulb}>Recommandé par le collège</TitreSection>
+          <TitreSection icone={Lightbulb}>Recommandé par l’établissement</TitreSection>
           <div className="grid gap-4 md:grid-cols-2">
             {recos.map((r) => {
               const pro = getPartenaire(r.partenaireId);

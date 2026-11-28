@@ -1,4 +1,4 @@
-// Alerte de risque + actions ⭐ vue de démo — docs/frontend.md §7.3 e
+// Alerte de risque + actions ⭐ vue de démo — docs/frontend.md §7.3 f
 import { RisqueBadge } from '../../../components/dossier/badges';
 import { AConstruire, Button, Card } from '../../../components/ui';
 import { actionsCatalogue } from '../../../data/actions';
@@ -43,7 +43,7 @@ export default function Actions() {
       </section>
 
       <AConstruire
-        reference="§7.3 e"
+        reference="§7.3 f"
         items={[
           'Jauge de score',
           'Modale « Lever / modifier l’alerte manuellement » (motif obligatoire)',

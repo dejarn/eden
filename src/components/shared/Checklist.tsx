@@ -21,8 +21,15 @@ const STYLE: Record<Charte, { onglet: string; actif: string; inactif: string; ti
   },
 };
 
+// Familles : langage courant. Établissement : vocabulaire du projet (élève ciblé, auteur présumé).
+const LIBELLE_ONGLET: Record<Charte, Record<SignalChecklist['cote'], string>> = {
+  paulo: { cible: 'Signes qu’un enfant peut être harcelé', auteur: 'Signes qu’un enfant peut harceler' },
+  etablissement: { cible: 'Signes chez un élève ciblé', auteur: 'Signes chez un auteur présumé' },
+};
+
 export function Checklist() {
-  const style = STYLE[useCharte()];
+  const charte = useCharte();
+  const style = STYLE[charte];
   const [cote, setCote] = useState<SignalChecklist['cote']>('cible');
   const signaux = checklist.filter((s) => s.cote === cote);
   const categories = Object.keys(CATEGORIES_CHECKLIST) as SignalChecklist['categorie'][];
@@ -38,7 +45,7 @@ export function Checklist() {
             onClick={() => setCote(c)}
             className={`${style.onglet} ${cote === c ? style.actif : style.inactif}`}
           >
-            {c === 'cible' ? 'Signes qu’un enfant peut être harcelé' : 'Signes qu’un enfant peut harceler'}
+            {LIBELLE_ONGLET[charte][c]}
           </button>
         ))}
       </div>

@@ -1,7 +1,6 @@
 import {
   Bell,
   BookOpen,
-  CalendarClock,
   CalendarDays,
   ClipboardList,
   FolderOpen,
@@ -23,8 +22,8 @@ export const navEtablissement: ItemNav[] = [
   { to: '/etablissement', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: '/etablissement/alertes', label: 'Alertes', icon: Bell },
   { to: '/etablissement/situations', label: 'Situations', icon: FolderOpen },
-  { to: '/etablissement/rappels', label: 'Rappels', icon: CalendarClock },
-  { to: '/etablissement/quiz', label: 'Quiz', icon: ClipboardList },
+  { to: '/etablissement/agenda', label: 'Agenda', icon: CalendarDays },
+  { to: '/etablissement/questionnaire', label: 'Questionnaire', icon: ClipboardList },
   { to: '/etablissement/ressources', label: 'Ressources', icon: BookOpen },
   { to: '/etablissement/annuaire', label: 'Annuaire', icon: Users },
 ];

@@ -11,10 +11,10 @@ export default function TableauDeBord() {
   const alertes = getAlertes(state);
 
   const kpis = [
-    { label: 'Situations ouvertes', valeur: state.situations.filter((s) => s.statut !== 'cloturee').length },
+    { label: 'Situations en cours', valeur: state.situations.filter((s) => s.statut !== 'cloturee').length },
     { label: 'Alertes élevées', valeur: alertes.filter((d) => d.niveauRisque === 'eleve').length },
     { label: 'Faits à valider', valeur: getFaitsAValider(state).length },
-    { label: 'RDV cette semaine', valeur: state.rendezVous.filter((r) => isSameWeek(parseISO(r.date), new Date(), { weekStartsOn: 1 })).length },
+    { label: 'Rendez-vous de la semaine', valeur: state.rendezVous.filter((r) => isSameWeek(parseISO(r.date), new Date(), { weekStartsOn: 1 })).length },
   ];
 
   return (

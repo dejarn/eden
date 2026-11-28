@@ -113,7 +113,7 @@ function SuiviEnCours({ dossierId }: { dossierId: string }) {
         </div>
         {referent && (
           <div className="min-w-0">
-            <p className="text-muted">Votre contact au collège</p>
+            <p className="text-muted">Votre contact dans l’établissement</p>
             <p className="font-semibold">
               {referent.civilite} {referent.prenom} {referent.nom}
             </p>
@@ -124,7 +124,7 @@ function SuiviEnCours({ dossierId }: { dossierId: string }) {
 
       {recos.length > 0 && (
         <section>
-          <TitreSection icone={Lightbulb}>Recommandé par le collège</TitreSection>
+          <TitreSection icone={Lightbulb}>Recommandé par l’établissement</TitreSection>
           <div className="space-y-4">
             {recos.map((r) => {
               const pro = getPartenaire(r.partenaireId);

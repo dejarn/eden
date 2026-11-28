@@ -1,4 +1,4 @@
-// docs/frontend.md §7.3 b
+// docs/frontend.md §7.3 c
 import { format, parseISO } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { RisqueBadge, RoleBadge } from '../../components/dossier/badges';
@@ -49,7 +49,7 @@ export default function Situations() {
         ))}
       </div>
       <div className="mt-6">
-        <AConstruire reference="§7.3 b" items={['Filtres statut / niveau / classe', 'Bouton « Nouvelle situation » (modale titre + élèves + rôles)']} />
+        <AConstruire reference="§7.3 c" items={['Recherche par nom', 'Cartes par situation, élèves regroupés par rôle', 'Filtres statut / niveau', 'Bouton « Nouvelle situation » (modale titre + élèves + rôles)']} />
       </div>
     </>
   );

@@ -16,7 +16,6 @@
 | Icônes | **lucide-react** | |
 | Graphiques | **Recharts** (optionnel) | Évolution du score de risque, faits par semaine |
 | État | React Context + `useReducer` | Un store « démo » en mémoire, persisté dans `localStorage` |
-| Export PDF | `window.print()` + feuille de style `@media print` | Pas de librairie PDF nécessaire |
 | Dates | `date-fns` (locale `fr`) | |
 
 **Pas de back-end** : l'authentification est simulée, les données sont mockées et les actions modifient seulement le store local. Un bouton « Réinitialiser la démo » remet les données de départ.
@@ -51,7 +50,7 @@ src/
 │   ├── ui/                    # Button, Card, Badge, Tabs, Modal, Drawer, Stepper, EmptyState…
 │   ├── layout/                # PortalLayout, Sidebar, Topbar, MobileNav
 │   ├── dossier/               # FaitCard, Timeline, RisqueBadge, ActionItem, RdvCard…
-│   └── shared/                # Checklist, Quiz, AnnuaireList, ExportPreview
+│   └── shared/                # Checklist, Quiz, AnnuaireList
 ├── assets/                    # Images (paulo.png : la mascotte)
 ├── pages/
 │   ├── public/                # Accueil, Login établissement, Login parent
@@ -81,7 +80,6 @@ Le portail établissement est en cours de refonte : il garde son thème actuel (
 | `ActionItem` | Une action du plan : statut (à faire, en cours, faite), responsable, échéance, case à cocher |
 | `AlerteBanner` | Bandeau d'alerte : niveau, raisons (liste à puces), CTA « Voir les actions recommandées » |
 | `Stepper` | Progression du quiz |
-| `ExportPreview` | Aperçu du dossier, mis en page pour l'impression |
 | `EmptyState` | État vide illustré, avec un message bienveillant |
 
 ## 4. Modèle de données (mock)
@@ -203,7 +201,7 @@ alerte manuelle → niveau forcé à « élevé » (au minimum), avec le motif a
 ```
 
 ### 5.1 Raisons affichées (exemple)
-> **Préoccupation élevée** : le quiz rempli par la famille le 18/11 indique une préoccupation élevée · 3 faits en 10 jours · 1 fait de cyberharcèlement · alerte levée manuellement par Mme Martin (CPE).
+> **Préoccupation élevée** : le questionnaire rempli par la famille le 18/11 indique une préoccupation élevée · 3 faits en 10 jours · 1 fait de cyberharcèlement · alerte levée manuellement par Mme Martin (CPE).
 
 ### 5.2 Recommandations (`domain/recommandations.ts`)
 On filtre le `ActionCatalogue` par `role` du dossier et par `niveauMin ≤ niveau`. Les actions sont triées par catégorie : sécurité → entretien/MPP → famille → classe → partenaire → rechute.
@@ -222,16 +220,15 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 | `/etablissement` | Tableau de bord | Établissement |
 | `/etablissement/alertes` | Liste des alertes | Établissement |
 | `/etablissement/situations` | Liste des situations et dossiers | Établissement |
-| `/etablissement/dossiers/:id` | Fiche dossier (onglets) | Établissement |
-| `/etablissement/dossiers/:id/journal` | Journal de suivi | Établissement |
-| `/etablissement/dossiers/:id/actions` | Alerte et plan d'actions | Établissement |
-| `/etablissement/dossiers/:id/rdv` | Préparation de rendez-vous | Établissement |
-| `/etablissement/dossiers/:id/export` | Aperçu de l'export | Établissement |
-| `/etablissement/rappels` | Agenda des rappels et relances | Établissement |
-| `/etablissement/quiz` | Quiz de détection (choix de l'élève) | Établissement |
+| `/etablissement/dossiers/:id` | Fiche élève (onglets) | Établissement |
+| `/etablissement/dossiers/:id/journal` | Journal | Établissement |
+| `/etablissement/dossiers/:id/actions` | Synthèse de l'alerte et plan d'action | Établissement |
+| `/etablissement/dossiers/:id/rdv` | Rendez-vous de l'élève et préparation | Établissement |
+| `/etablissement/agenda` | Agenda : rendez-vous, points de contrôle et relances | Établissement |
+| `/etablissement/questionnaire` | Questionnaire de repérage (choix de l'élève) | Établissement |
 | `/etablissement/ressources` | Checklist et protocole pHARe | Établissement |
 | `/etablissement/annuaire` | Annuaire des partenaires | Établissement |
-| `/parent` | Tableau de bord | Parent |
+| `/parent` | Accueil | Parent |
 | `/parent/enfants` | Mes enfants | Parent |
 | `/parent/enfants/:id` | Fiche d'un enfant (vue partielle) | Parent |
 | `/parent/enfants/:id/signaler` | Signaler un fait (enfant connu) | Parent |
@@ -262,59 +259,68 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 ### 7.3 Portail établissement
 
-**Layout** : sidebar à gauche (Tableau de bord, Alertes avec compteur, Situations, Rappels, Quiz, Ressources, Annuaire), topbar avec le nom de l'établissement, le nom de l'utilisateur et le bouton « Réinitialiser la démo ». L'écran est pensé pour l'ordinateur, mais reste utilisable sur tablette.
+**Layout** : sidebar à gauche (**Tableau de bord · Alertes** avec compteur **· Situations · Agenda · Questionnaire · Ressources · Annuaire**), topbar avec le nom de l'établissement, le nom de l'utilisateur et le bouton « Réinitialiser la démo ». L'écran est pensé pour l'ordinateur, mais reste utilisable sur tablette. La charte de ce portail est en cours de refonte (voir design.md).
 
 #### a) Tableau de bord (`/etablissement`)
-- **Cartes KPI** : situations ouvertes · alertes élevées · faits à valider (signalés par les familles) · rendez-vous cette semaine.
-- **Alertes prioritaires** : liste des `AlerteBanner` compacts (élève, classe, niveau, raison principale, lien).
-- **Prochains rappels** : les 5 prochains, avec la case « Fait ».
-- **Activité récente** : derniers faits saisis ou signalés.
+- **Tuiles** : situations en cours · alertes élevées · faits à valider (signalés par les familles) · rendez-vous de la semaine. Chaque tuile mène à la liste correspondante.
+- **Alertes par élève**, classées par urgence (niveau puis score) : élève, classe, niveau (`RisqueBadge`), raison principale, lien vers la fiche.
+- **Derniers faits à valider** : les signalements des familles en attente, avec un lien vers le journal.
 - *(Optionnel)* Graphique du nombre de faits par semaine sur 8 semaines.
 
-#### b) Situations (`/etablissement/situations`)
-- Tableau filtrable (statut, niveau de risque, classe), avec une ligne par situation qui se déplie pour montrer les dossiers liés (élève, `RoleBadge`, `RisqueBadge`).
+#### b) Alertes (`/etablissement/alertes`)
+- **Recherche par nom** d'élève.
+- Une **carte par élève** (dossiers de niveau modéré ou élevé), classée par urgence : prénom, nom, classe, rôle, `RisqueBadge`, raisons en bref, date du dernier fait. Un clic ouvre la fiche élève.
+
+#### c) Situations (`/etablissement/situations`)
+- **Recherche par nom** d'élève ; filtres par statut et par niveau.
+- Une **carte par situation** : titre, statut, date d'ouverture, et les élèves impliqués regroupés par rôle (élève ciblé, auteur présumé, témoin), chacun avec son `RisqueBadge` et un lien vers sa fiche.
 - Bouton « Nouvelle situation » : modale simple (titre, élèves et rôles). L'enregistrement se fait dans le store.
 
-#### c) Fiche dossier (`/etablissement/dossiers/:id`)
-- **En-tête** : prénom, nom, classe, `RoleBadge`, `RisqueBadge`, référent, liens vers les autres dossiers de la même situation.
-- **Onglets** : Synthèse · Journal · Actions · Rendez-vous · Rappels · Export.
-- **Synthèse** : `AlerteBanner` si le niveau est modéré ou élevé, les 3 derniers faits, les actions en cours, le prochain rendez-vous et une mini-courbe du score.
+#### d) Fiche élève (`/etablissement/dossiers/:id`)
+- **En-tête** : prénom, nom, classe, `RoleBadge`, `RisqueBadge`, référent, liens vers les fiches des autres élèves de la même situation.
+- **Onglets** : Synthèse · Journal · Actions · Rendez-vous.
+- **Synthèse** : `AlerteBanner` si une alerte est en cours, les 3 derniers faits, les actions en cours, le prochain rendez-vous et une mini-courbe du score.
 
-#### d) Journal de suivi (`…/journal`) ⭐ vue de démo
-- `Timeline` chronologique (de la plus récente à la plus ancienne) qui mélange les faits, les rendez-vous et les actions, chacun avec son icône.
+#### e) Journal (`…/journal`) ⭐ vue de démo
+- `Timeline` chronologique (de la plus récente à la plus ancienne) qui mélange les faits, les rendez-vous et les actions, chacun avec son icône et sa date.
 - **Filtres** : nature, gravité, source, visibilité, période.
-- Les faits **« À valider »** signalés par la famille sont mis en avant, avec les boutons « Valider » et « Demander des précisions ».
+- Les faits **« À valider »** signalés par la famille sont mis en avant, avec les boutons « Valider » et « Demander des précisions ». Une fois validé, le fait apparaît comme « Pris en compte » côté famille.
 - Bouton **« + Ajouter un fait »**, qui ouvre un drawer avec un formulaire : date et heure, lieu, nature, gravité (avec une aide pour chaque niveau), description factuelle (aide : « Décrivez ce qui a été vu ou entendu, sans interprétation »), source, témoins, pièce jointe simulée, visibilité.
 - Section séparée **« Notes internes »** (🔒), qui n'est jamais partagée.
 - L'ajout d'un fait **recalcule le score** et peut déclencher une alerte : un toast s'affiche, « Le niveau de préoccupation est passé à Élevé ».
 
-#### e) Alerte de risque et actions (`…/actions`) ⭐ vue de démo
-- **Bloc alerte** : niveau, score sur une jauge, **liste des raisons** (section 5.1), date de déclenchement, bouton « Lever / modifier l'alerte manuellement » (modale avec un motif obligatoire).
-- **Actions recommandées** : cartes groupées par catégorie, avec un libellé, une courte description pHARe et un bouton « Ajouter au plan ». Les recommandations **diffèrent selon le rôle**. Exemples :
+#### f) Actions (`…/actions`) ⭐ vue de démo
+- **Synthèse de l'alerte** : niveau, score sur une jauge, **liste des raisons pondérées** (section 5.1), date de déclenchement, bouton « Lever / modifier l'alerte manuellement » (modale avec un motif obligatoire).
+- **Actions recommandées** selon le niveau de préoccupation et le rôle : cartes groupées par catégorie, avec un libellé, une courte description pHARe et un bouton **« Ajouter au plan d'action »**. Exemples :
   - *Élève ciblé* : mise en sécurité (adulte référent, lieux surveillés) · entretien de soutien · information de la famille sous 48 h · orientation vers un psychologue · point de contrôle J+15.
   - *Auteur présumé* : entretiens selon la méthode de la préoccupation partagée · entretien avec la famille · travail de responsabilisation · suivi du comportement · point de contrôle J+15.
   - *Classe* : séance de sensibilisation · rappel des règles numériques.
-- **Plan d'action** : liste des `ActionItem` (statut, responsable, échéance, interrupteur « Partager avec la famille »).
-- **Anti-rechute** : quand la situation passe en « Clôturée », une modale propose de planifier les contrôles J+15, J+30 et J+90, qui créent des rappels.
+- **Plan d'action** : liste des `ActionItem` (statut, responsable, échéance, interrupteur « Partager avec la famille »). Côté famille, ces actions s'affichent dans « Actions mises en place ».
+- **Anti-rechute** : quand la situation passe en « Clôturée », une modale propose de planifier les points de contrôle J+15, J+30 et J+90. Ils apparaissent dans l'agenda.
 
-#### f) Préparation de rendez-vous (`…/rdv`)
-- Liste des rendez-vous passés et à venir, et un bouton « Planifier un rendez-vous ».
-- **Dossier de préparation généré** : synthèse de la situation, chronologie résumée des faits (que l'on peut cocher pour les inclure), actions en cours et leur état, quiz récents, **points à aborder** (liste éditable avec des suggestions préremplies).
+#### g) Rendez-vous (`…/rdv`)
+- Rendez-vous **prévus** et **passés** de l'élève, ainsi que ses points de contrôle à venir. Bouton « Planifier un rendez-vous ».
+- **Préparation** d'un rendez-vous : synthèse de la situation, chronologie résumée des faits, actions en cours et leur état, questionnaires récents, **points à aborder** (liste éditable avec des suggestions préremplies).
 - Champ « Compte rendu » après le rendez-vous, avec la case « Partager avec la famille ».
+- Les personnes invitées reçoivent le rendez-vous par e-mail (simulé : « Invitation envoyée à … »).
 
-#### g) Export (`…/export`)
-- Cases à cocher pour les sections : identité, synthèse, journal (faits internes inclus ou non), actions, rendez-vous, quiz.
-- `ExportPreview` en A4 avec un en-tête d'établissement fictif et la mention « Document confidentiel ».
-- Bouton « Exporter en PDF », qui appelle `window.print()` avec `print.css`.
+#### h) Agenda (`/etablissement/agenda`)
+- Un seul calendrier pour **les rendez-vous de tous les élèves** et **les points de contrôle et relances** (anti-rechute J+15, J+30, J+90 ; relance d'une famille ou d'un partenaire).
+- Vue semaine et vue liste groupée par « En retard », « Aujourd'hui », « Cette semaine » et « Plus tard », avec un filtre par type.
+- Sur un point de contrôle : case « Fait » et bouton « Reporter » (+7 jours).
 
-#### h) Rappels (`/etablissement/rappels`)
-- Vue en liste groupée par « En retard », « Aujourd'hui », « Cette semaine » et « Plus tard », avec un filtre par type.
-- Case « Fait » et bouton « Reporter » (+7 jours).
-
-#### i) Quiz (`/etablissement/quiz`) — voir 7.5
+#### i) Questionnaire de repérage (`/etablissement/questionnaire`) — voir 7.5
 - Étape 0 : choix de l'élève (recherche par nom ou classe). Le résultat est rattaché à son dossier, ou propose d'en créer un.
 
-#### j) Ressources et annuaire — voir 7.6 et 7.7
+#### j) Ressources (`/etablissement/ressources`)
+- **Signes chez un élève ciblé** et **signes chez un auteur présumé** (checklist 7.6, libellés professionnels).
+- **Protocole pHARe** : les étapes de traitement d'une situation.
+
+#### k) Annuaire (`/etablissement/annuaire`) — voir 7.7
+- **Numéros d'urgence** épinglés en haut (3018, 119, 17).
+- **Partenaires** : psychologues, médiateurs, associations… Sur chaque partenaire :
+  - **« Orienter la famille »** : crée une action dans le dossier choisi et une recommandation visible par la famille (« Recommandé par l'établissement ») ;
+  - **« Prendre rendez-vous »** (partenaires réservables) : réservation directe d'un créneau pour un rendez-vous d'équipe ou de concertation, rattaché au dossier choisi. Même parcours que côté parents (7.4 g), dans la charte établissement. Le rendez-vous apparaît dans l'agenda.
 
 ### 7.4 Portail parents
 
@@ -322,11 +328,11 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 **Démo** : M. Durand a deux enfants au Collège Les Tilleuls. **Léa** (5ᵉ B) a un suivi en cours, **Hugo** (3ᵉ A) n'en a pas.
 
-#### a) Tableau de bord (`/parent`)
+#### a) Accueil (`/parent`)
 - « Bonjour M. Durand », puis une **carte par enfant** : prénom, classe, établissement, état du suivi en libellé adouci. Un clic ouvre la fiche de l'enfant.
 - Bouton principal **« Signaler un fait »** (vers `/parent/signaler`).
 - **Prochain rendez-vous**, tous enfants confondus.
-- **Éléments récents** : les 5 derniers événements visibles par la famille (fait partagé, signalement et son statut, rendez-vous, action mise en place, recommandation du collège), avec l'enfant concerné.
+- **Éléments récents** : les 5 derniers événements visibles par la famille (fait partagé, signalement et son statut, rendez-vous, action mise en place, recommandation de l’établissement), avec l'enfant concerné.
 - Encart « Besoin d'aide immédiate ? 3018 ».
 
 #### b) Mes enfants (`/parent/enfants`)
@@ -338,7 +344,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 - **Actions mises en place** : liste en lecture seule, avec leur statut (« En cours », « Réalisée »).
 - **Rendez-vous** de cet enfant : à venir et passés, avec l'établissement (compte rendu s'il a été partagé) ou avec un professionnel.
 - **Faits** : seulement les faits partagés et les signalements de la famille, avec le statut « Pris en compte » ou « En attente de lecture ».
-- **Recommandé par le collège** : les professionnels vers lesquels l'établissement oriente la famille, avec un bouton « Prendre rendez-vous ».
+- **Recommandé par l’établissement** : les professionnels vers lesquels l'établissement oriente la famille, avec un bouton « Prendre rendez-vous ».
 - Gros bouton **« Signaler un nouveau fait »**.
 - **Enfant sans suivi** (Hugo) : un encart positif « Aucune situation signalée pour Hugo », le bouton « Signaler un fait » et un lien vers « Connaître les signaux ».
 - **Jamais affiché** : notes internes, faits internes, score, autres élèves impliqués.
@@ -358,7 +364,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 - Bouton **« Prendre rendez-vous »**.
 
 #### f) Prendre rendez-vous (`/parent/rendez-vous/prendre`)
-- En haut, **« Recommandé par le collège »** : les professionnels recommandés pour l'un des enfants, avec le badge « Recommandé pour Léa » et le message éventuel du référent.
+- En haut, **« Recommandé par l’établissement »** : les professionnels recommandés pour l'un des enfants, avec le badge « Recommandé pour Léa » et le message éventuel du référent.
 - **Filtres** : type (Psychologue, Médiateur, Avocat, Médecin), zone, « Gratuit uniquement ».
 - Une carte par professionnel réservable (`rdvEnLigne`) : nom, type avec picto, zone, badge « Gratuit » ou « Payant », **prochaine disponibilité**, bouton « Prendre rendez-vous ».
 
@@ -383,8 +389,8 @@ Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
 - **Numéros et associations** seulement : les partenaires de type `national`, `association` et `numerique`. Les professionnels sur rendez-vous sont dans 7.4 f.
 - Le 3018 et le 119 sont épinglés en haut. Chaque carte a un bouton « Appeler » (et « Écrire » s'il y a un e-mail).
 
-### 7.5 Quiz de détection ⭐ vue de démo (composant partagé)
-- **Variante** selon le répondant (`parent` ou `personnel`). Côté parent, il s'appelle **« Faire le point »** et se trouve à la suite de la FAQ (7.4 h) : environ 12 à 15 questions, dont la formulation est adaptée (« Votre enfant… » ou « L'élève… »).
+### 7.5 Questionnaire de repérage ⭐ vue de démo (composant partagé)
+- **Variante** selon le répondant (`parent` ou `personnel`). Côté établissement, il s'appelle **« Questionnaire de repérage »** ; côté parent, **« Faire le point »** et se trouve à la suite de la FAQ (7.4 h) : environ 12 à 15 questions, dont la formulation est adaptée (« Votre enfant… » ou « L'élève… »).
 - Exemples de thèmes : changement d'humeur, refus d'aller à l'école, troubles du sommeil, objets abîmés ou perdus, isolement, réaction au téléphone, baisse des résultats, plaintes physiques (maux de ventre…), changement de trajet.
 - Format : une question par écran, avec le `Stepper` et des réponses sur une échelle (Jamais / Parfois / Souvent / Très souvent → 0 à 3). On peut revenir en arrière.
 - **Résultat** :
@@ -403,7 +409,7 @@ Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
 - Une grille de cartes : nom, type (avec une icône), description, zone, badge « Gratuit » ou « Payant », boutons « Appeler » et « Écrire » (liens `tel:` et `mailto:` fictifs).
 - Des filtres par type et une recherche par zone ou ville.
 - Les numéros nationaux sont épinglés en haut (3018, 119 Allô Enfance en danger, e-Enfance).
-- Côté établissement uniquement : un bouton « Orienter la famille vers ce partenaire », qui crée une action dans le dossier courant **et une `Recommandation` visible par la famille** (7.4 c et f).
+- Côté établissement uniquement : un bouton « Orienter la famille », qui crée une action dans le dossier choisi **et une `Recommandation` visible par la famille** (7.4 c et f), et un bouton « Prendre rendez-vous » pour les partenaires réservables (7.3 k).
 - Côté parents, l'annuaire est réparti entre **Contacts utiles** (7.4 i) et **Prendre rendez-vous** (7.4 f).
 
 ## 8. Jeu de données fictif (seed)
@@ -419,13 +425,13 @@ Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
   - Dossier **Tom Bernard** (5ᵉ B), *auteur présumé* : 2 faits, un entretien selon la méthode de la préoccupation partagée planifié, niveau modéré.
   - Dossier **Inès Moreau** (5ᵉ B), *témoin* : 1 fait, niveau faible.
 - **Situation 2 : « Bousculades récréation 6ᵉ A »**, en suivi, niveau modéré, 1 dossier.
-- **Situation 3 : « Moqueries 4ᵉ C »**, clôturée, avec des rappels anti-rechute J+30 et J+90 à venir.
+- **Situation 3 : « Moqueries 4ᵉ C »**, clôturée, avec des points de contrôle anti-rechute J+30 et J+90 à venir.
 - **Catalogue d'actions** : environ 20 actions réparties dans les catégories de la section 5.2.
 - **Partenaires** : environ 10 (2 psychologues, 1 avocat spécialisé en droit des mineurs, 2 associations, 1 médiateur, 1 référent numérique, les numéros nationaux). Les psychologues, le médiateur, l'avocat et le médecin sont réservables (`rdvEnLigne`).
 - **Recommandation** : le collège recommande une psychologue pour Léa.
 - **RDV avec des professionnels** : 1 passé et 1 annulé, pour remplir les onglets de « Mes rendez-vous ».
 - **FAQ** : environ 8 questions.
-- **Rappels** : environ 8, dont 1 en retard et 2 aujourd'hui, pour que le tableau de bord soit vivant.
+- **Points de contrôle et relances** (modèle `Rappel`) : environ 8, dont 1 en retard et 2 aujourd'hui, pour que l'agenda soit vivant.
 
 Les dates sont **relatives à la date du jour** (`subDays(new Date(), n)`), pour que la démo reste cohérente quel que soit le jour où elle est présentée.
 
@@ -438,10 +444,10 @@ Les dates sont **relatives à la date du jour** (`subDays(new Date(), n)`), pour
 | 3 | Le référent voit l'alerte | `/etablissement` (tableau de bord) |
 | 4 | Il valide le fait et en ajoute un | `/etablissement/dossiers/lea/journal` |
 | 5 | Il choisit les actions | `/etablissement/dossiers/lea/actions` |
-| 6 | Il prépare le rendez-vous et exporte | `…/rdv` → `…/export` |
+| 6 | Il prépare le rendez-vous | `…/rdv` |
 | 7 | Il consulte le dossier de l'auteur présumé | `/etablissement/dossiers/tom/actions` |
 | 8 | Le parent voit le rendez-vous, les actions et la psychologue recommandée, puis prend rendez-vous | `/parent/enfants/lea` → `/parent/rendez-vous/prendre/…` |
-| 9 | Clôture et anti-rechute | `…/actions` → modale de clôture |
+| 9 | Clôture et anti-rechute | `…/actions` → modale de clôture → `/etablissement/agenda` |
 
 **Astuce de démo** : un sélecteur de portail discret en bas à droite (« Vue démo : Établissement ⇄ Parent ») permet de passer d'un portail à l'autre sans repasser par la connexion.
 
@@ -463,7 +469,7 @@ Les dates sont **relatives à la date du jour** (`subDays(new Date(), n)`), pour
 6. **Quiz** (composant partagé) branché sur le score.
 7. **Tableau de bord** établissement.
 8. **Portail parents** : accueil, suivi de l'enfant, signalement.
-9. Checklist, annuaire, préparation de rendez-vous, rappels, export PDF.
+9. Checklist, annuaire, préparation de rendez-vous, agenda.
 10. Finitions : sélecteur de vue démo, réinitialisation, responsive, test du parcours de la section 9 de bout en bout.
 
 ## 12. Définition de « terminé » pour la démo
@@ -473,5 +479,4 @@ Les dates sont **relatives à la date du jour** (`subDays(new Date(), n)`), pour
 - [ ] L'ajout d'un fait ou d'un quiz modifie le score de risque, et les raisons affichées se mettent à jour.
 - [ ] Le dossier de l'auteur présumé propose des actions différentes de celui de l'élève ciblé.
 - [ ] Aucune note interne ni aucun score n'est visible dans le portail parents.
-- [ ] L'export s'imprime proprement en A4.
 - [ ] « Réinitialiser la démo » restaure les données initiales.

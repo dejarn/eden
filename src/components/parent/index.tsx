@@ -112,7 +112,7 @@ export function CarteRdv({ rdv, actions }: { rdv: RdvParent; actions?: ReactNode
             {rdv.annule && <Badge className="bg-fond text-muted">Annulé</Badge>}
           </div>
           <p className="mt-2 font-titre text-lg font-semibold text-bleu">
-            {pro ? pro.nom : 'Rendez-vous au collège'}
+            {pro ? pro.nom : 'Rendez-vous à l’établissement'}
             <span className="font-sans text-base font-medium text-encre"> · {heure(rdv.date)}</span>
           </p>
           <p className="text-muted">

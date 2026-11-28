@@ -39,7 +39,7 @@ export default function Alertes() {
         </div>
       )}
       <div className="mt-6">
-        <AConstruire reference="§7.3" items={['Composant AlerteBanner réutilisable', 'Filtres par niveau / classe']} />
+        <AConstruire reference="§7.3 b" items={['Recherche par nom', 'Une carte par élève, classée par urgence (raisons en bref, date du dernier fait)']} />
       </div>
     </>
   );

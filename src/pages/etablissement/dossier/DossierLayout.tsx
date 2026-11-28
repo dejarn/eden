@@ -1,4 +1,4 @@
-// Fiche dossier : en-tête + onglets — docs/frontend.md §7.3 c
+// Fiche élève : en-tête + onglets — docs/frontend.md §7.3 d
 import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router-dom';
 import { RisqueBadge, RoleBadge } from '../../../components/dossier/badges';
 import { EmptyState } from '../../../components/ui';
@@ -11,8 +11,6 @@ const ONGLETS = [
   { to: 'journal', label: 'Journal' },
   { to: 'actions', label: 'Actions' },
   { to: 'rdv', label: 'Rendez-vous' },
-  { to: 'rappels', label: 'Rappels' },
-  { to: 'export', label: 'Export' },
 ];
 
 export interface DossierContexte {

@@ -21,7 +21,7 @@ La plateforme est un **outil commun à tous les établissements**. Elle permet �
 
 | Pour… | La plateforme apporte… |
 |---|---|
-| L'équipe de l'établissement | Un journal de faits daté et centralisé, des alertes de risque, des actions guidées par le protocole pHARe, des dossiers exportables en un clic |
+| L'équipe de l'établissement | Un journal de faits daté et centralisé, des alertes de risque, des actions guidées par le protocole pHARe, un agenda des rendez-vous et des points de contrôle |
 | Les parents | Des repères pour reconnaître les signaux, un canal pour signaler des faits, de la visibilité sur les rendez-vous et les actions décidées, des contacts d'experts |
 | L'élève (indirectement) | Une prise en charge plus rapide et plus cohérente, et un suivi qui continue après la crise |
 
@@ -33,14 +33,14 @@ La plateforme a deux portails d'accès distincts, sur un même site.
 
 - **Un seul profil** dans la maquette : un membre du personnel habilité (en pratique, un membre de l'**équipe ressource pHARe** : CPE, direction, infirmier ou infirmière, professeur formé…).
 - Il voit l'ensemble des dossiers de **son** établissement.
-- Il crée les dossiers, alimente le journal, prépare et planifie les rendez-vous, lève et traite les alertes, choisit les actions et exporte les dossiers.
+- Il crée les dossiers, alimente le journal, prépare et planifie les rendez-vous, lève et traite les alertes, choisit les actions et planifie les points de contrôle.
 
 > Évolution envisagée après la démo : des droits différenciés (par exemple, un professeur qui peut seulement signaler un fait).
 
 ### 3.2 Portail parents
 
 - Un parent (ou un responsable légal) accède **uniquement** au(x) dossier(s) de son ou ses enfants.
-- Il dispose d'une **vue partielle** du dossier : les rendez-vous, les rappels qui le concernent, les actions décidées et les faits marqués comme « partagés ».
+- Il dispose d'une **vue partielle** du dossier : les rendez-vous, les actions décidées et les faits marqués comme « partagés ».
 - Il peut **signaler un fait**. Ce fait entre dans le journal avec la mention « Signalé par la famille » et attend que l'équipe le prenne en compte.
 - Il ne voit **jamais** les notes internes de l'équipe, ni d'informations sur les autres élèves impliqués (pas de nom ni de détail).
 
@@ -57,16 +57,15 @@ La plateforme a deux portails d'accès distincts, sur un même site.
 
 ### 5.1 Contenus informatifs
 - **Checklist des signaux de harcèlement**, pour les parents et le personnel : signaux physiques, scolaires, comportementaux, sociaux et numériques. Elle distingue les signaux côté élève ciblé et les signaux côté auteur.
-- **Quiz de détection**, rempli par un parent ou par un membre du personnel à propos d'un élève. Il produit un **niveau de préoccupation** (faible, modéré, élevé) et des recommandations.
+- **Questionnaire de repérage** (« Faire le point » côté parents), rempli par un parent ou par un membre du personnel à propos d'un élève. Il produit un **niveau de préoccupation** (faible, modéré, élevé) et des recommandations.
 - Fiches ressources : le protocole pHARe, les numéros utiles, « Que faire si… ».
 
 ### 5.2 Suivi d'un élève
 - **Dossier élève** avec un rôle dans la situation (élève ciblé, auteur présumé, témoin). Une **situation** relie les dossiers concernés.
 - **Journal de faits datés** : date, lieu, nature (verbal, physique, cyber, exclusion…), gravité, source, témoins, pièces jointes, visibilité (interne ou partagé).
 - **Préparation de rendez-vous de suivi** : dossier généré automatiquement (synthèse, chronologie, actions en cours, points à aborder) et notes de rendez-vous.
-- **Rappels et relances** : rendez-vous à venir, points de contrôle, relances de la famille ou d'un partenaire.
-- **Export du dossier**, en PDF imprimable avec un choix des sections à inclure.
-- **Annuaire de partenaires experts** : psychologues, avocats, associations, médiateurs, référents numériques… On peut filtrer par type et par zone géographique.
+- **Agenda** : rendez-vous à venir, points de contrôle, relances de la famille ou d'un partenaire.
+- **Annuaire de partenaires** : psychologues, avocats, associations, médiateurs, référents numériques… On peut filtrer par type et par zone géographique.
 - **Actions à mettre en place** : un plan d'action proposé selon le rôle et le niveau de risque (mise en sécurité, entretiens de la méthode de la préoccupation partagée, médiation, sensibilisation de la classe, suivi anti-rechute…).
 
 ### 5.3 Alertes de risque
@@ -84,11 +83,11 @@ Une alerte affiche son niveau, explique pourquoi elle a été déclenchée et pr
 | Page d'accueil et choix du portail | ✅ |
 | Interface établissement (tableau de bord, dossiers) | ✅ |
 | Interface parents | ✅ |
-| Quiz de détection | ✅ |
+| Questionnaire de repérage (« Faire le point » côté parents) | ✅ |
 | Journal de suivi | ✅ |
 | Alerte de risque et actions à mettre en place | ✅ |
 | Checklist des signaux | ✅ (contenu statique) |
-| Préparation de rendez-vous, rappels, export, annuaire | ✅ en version simplifiée (données fictives) |
+| Préparation de rendez-vous, agenda, annuaire | ✅ en version simplifiée (données fictives) |
 | Authentification réelle, back-end, notifications réelles, gestion multi-établissements | ❌ simulées |
 
 ## 7. Le scénario de démonstration (fil rouge)
@@ -100,9 +99,9 @@ Un scénario unique, avec des personnages fictifs, permet de dérouler toutes le
 3. **Côté établissement**, le référent voit sur son tableau de bord une **alerte de risque élevé** pour Léa : quiz élevé, trois faits en 10 jours, dont un cyber.
 4. Il ouvre le **journal de suivi**, valide le fait signalé par la famille et ajoute une observation de la vie scolaire.
 5. Il consulte les **actions recommandées** (méthode de la préoccupation partagée, entretien avec la famille, mise en sécurité dans la cour) et en valide trois.
-6. Il **prépare le rendez-vous** avec la famille : le dossier est généré, il ajoute des points à aborder, puis il **exporte** le dossier.
+6. Il **prépare le rendez-vous** avec la famille : le dossier est généré, il ajoute des points à aborder et invite les participants.
 7. Il ouvre le dossier lié de l'**auteur présumé**, qui a un plan d'action différent (entretiens individuels, responsabilisation).
-8. **Retour côté parent** : le rendez-vous apparaît, ainsi que les actions décidées et une psychologue recommandée par le collège. Il prend rendez-vous avec elle en choisissant un créneau.
+8. **Retour côté parent** : le rendez-vous apparaît, ainsi que les actions décidées et une psychologue recommandée par l’établissement. Il prend rendez-vous avec elle en choisissant un créneau.
 9. **Projection** : la situation est clôturée et des **points de contrôle anti-rechute** sont planifiés à J+15, J+30 et J+90.
 
 ## 8. Les indicateurs de succès (produit réel, hors démo)

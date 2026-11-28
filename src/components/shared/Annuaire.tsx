@@ -58,8 +58,8 @@ export function Annuaire({ portail, types }: { portail: 'etablissement' | 'paren
       </div>
       {portail === 'etablissement' && (
         <AConstruire
-          reference="§7.7"
-          items={['Filtres par type + recherche par zone', 'Bouton « Orienter la famille vers ce partenaire » (crée une action et une recommandation)']}
+          reference="§7.3 k"
+          items={['Numéros d’urgence épinglés (3018, 119, 17)', 'Filtres par type + recherche par zone', 'Bouton « Orienter la famille » (crée une action et une recommandation)', 'Bouton « Prendre rendez-vous » : réservation directe d’un créneau (§7.3 k)']}
         />
       )}
     </div>

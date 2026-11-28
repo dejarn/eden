@@ -54,7 +54,7 @@ export function calculerRisque(
   if (dernierQuiz && dernierQuiz.niveau !== 'faible') {
     const qui = dernierQuiz.repondant === 'parent' ? 'la famille' : "l'équipe";
     raisons.unshift(
-      `Quiz rempli par ${qui} le ${format(parseISO(dernierQuiz.date), 'dd/MM')} : ${LIBELLE_NIVEAU[dernierQuiz.niveau].toLowerCase()}`,
+      `Questionnaire rempli par ${qui} le ${format(parseISO(dernierQuiz.date), 'dd/MM')} : ${LIBELLE_NIVEAU[dernierQuiz.niveau].toLowerCase()}`,
     );
   }
 
