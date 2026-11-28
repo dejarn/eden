@@ -95,14 +95,14 @@ Une alerte affiche son niveau, explique pourquoi elle a été déclenchée et pr
 
 Un scénario unique, avec des personnages fictifs, permet de dérouler toutes les vues en environ 5 à 7 minutes :
 
-1. **Le parent** de Léa (5ᵉ B) remarque qu'elle refuse d'aller en cours. Il consulte la checklist puis répond au quiz : le niveau de préoccupation est **élevé**, et la plateforme lui recommande de contacter l'établissement.
+1. **Le parent** de Léa (5ᵉ B) remarque qu'elle refuse d'aller en cours. Il consulte la checklist et la FAQ des signaux, puis fait le point avec l'auto-évaluation : le niveau de préoccupation est **élevé**, et la plateforme lui recommande de contacter l'établissement.
 2. Il **signale un fait** depuis son portail (« Messages moqueurs sur un groupe de classe »).
 3. **Côté établissement**, le référent voit sur son tableau de bord une **alerte de risque élevé** pour Léa : quiz élevé, trois faits en 10 jours, dont un cyber.
 4. Il ouvre le **journal de suivi**, valide le fait signalé par la famille et ajoute une observation de la vie scolaire.
 5. Il consulte les **actions recommandées** (méthode de la préoccupation partagée, entretien avec la famille, mise en sécurité dans la cour) et en valide trois.
 6. Il **prépare le rendez-vous** avec la famille : le dossier est généré, il ajoute des points à aborder, puis il **exporte** le dossier.
 7. Il ouvre le dossier lié de l'**auteur présumé**, qui a un plan d'action différent (entretiens individuels, responsabilisation).
-8. **Retour côté parent** : le rendez-vous apparaît, ainsi que les actions décidées et un contact de psychologue tiré de l'annuaire.
+8. **Retour côté parent** : le rendez-vous apparaît, ainsi que les actions décidées et une psychologue recommandée par le collège. Il prend rendez-vous avec elle en choisissant un créneau.
 9. **Projection** : la situation est clôturée et des **points de contrôle anti-rechute** sont planifiés à J+15, J+30 et J+90.
 
 ## 8. Les indicateurs de succès (produit réel, hors démo)

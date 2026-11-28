@@ -36,6 +36,8 @@ src/
 │   ├── rappels.ts
 │   ├── actions.ts             # Catalogue d'actions pHARe + actions affectées
 │   ├── partenaires.ts
+│   ├── rendezvousPro.ts       # RDV pris par les familles + recommandations
+│   ├── faq.ts                 # FAQ « Connaître les signaux »
 │   ├── quiz.ts                # Questions, pondérations
 │   └── checklist.ts           # Signaux par catégorie
 ├── store/
@@ -123,11 +125,25 @@ interface Fait {
 
 interface NoteInterne { id; dossierId; date; auteur; texte }   // jamais visible côté parent
 
-interface RendezVous {
+interface RendezVous {             // fixé par l'établissement
   id; dossierId; date; type: 'famille' | 'eleve' | 'equipe' | 'partenaire';
   participants: string[]; pointsAAborder: string[]; compteRendu?: string;
   partageFamille: boolean;
+  annule?: boolean;
 }
+
+interface RdvProfessionnel {       // pris par la famille auprès d'un partenaire (§7.4 g)
+  id; parentId; eleveId; partenaireId;
+  date;                             // créneau choisi
+  motif; note?;
+  statut: 'confirme' | 'annule';    // « passé » se déduit de la date
+}
+
+interface Recommandation {         // l'établissement oriente la famille vers un partenaire
+  id; dossierId; partenaireId; date; par: string; message?: string;
+}
+
+interface QuestionFaq { id; question; reponse; categorie }
 
 interface Rappel {
   id; dossierId; date; titre;
@@ -148,9 +164,13 @@ interface ActionCatalogue {       // référentiel pHARe
 }
 
 interface Partenaire {
-  id; nom; type: 'psychologue' | 'avocat' | 'association' | 'mediateur' | 'numerique' | 'medical';
+  id; nom; type: 'psychologue' | 'avocat' | 'association' | 'mediateur' | 'numerique' | 'medical' | 'national';
   description; zone; telephone; email; site?; gratuit: boolean;
+  adresse?: string;
+  rdvEnLigne: boolean;              // true → réservable dans « Prendre rendez-vous »
 }
+// Créneaux : pas de données stockées. creneauxDisponibles(partenaireId, jour) les génère
+// de façon déterministe (même partenaire + même jour → mêmes créneaux), moins ceux déjà réservés.
 
 interface QuizReponse {
   id; eleveId; repondant: 'parent' | 'personnel'; date;
@@ -162,6 +182,7 @@ interface QuizReponse {
 Le portail parent ne reçoit **que** ce qui suit :
 - les faits avec `visibilite === 'partage'`, et les faits saisis par la famille, quel que soit leur statut ;
 - les rendez-vous avec `partageFamille`, les rappels avec `visibleFamille` et les actions avec `partageFamille` ;
+- les `RdvProfessionnel` et les `Recommandation` qui concernent **ses propres enfants** ;
 - **aucune** `NoteInterne`, **aucun** score chiffré (seulement un libellé adouci, voir 5.3), **aucune** information sur les autres dossiers de la situation.
 
 ## 5. Score de risque (logique simulée)
@@ -210,12 +231,19 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 | `/etablissement/quiz` | Quiz de détection (choix de l'élève) | Établissement |
 | `/etablissement/ressources` | Checklist et protocole pHARe | Établissement |
 | `/etablissement/annuaire` | Annuaire des partenaires | Établissement |
-| `/parent` | Accueil parent | Parent |
-| `/parent/enfant/:id` | Suivi de mon enfant (vue partielle) | Parent |
-| `/parent/enfant/:id/signaler` | Signaler un fait | Parent |
-| `/parent/quiz` | Quiz de détection | Parent |
-| `/parent/ressources` | Checklist et « Que faire ? » | Parent |
-| `/parent/annuaire` | Annuaire des partenaires | Parent |
+| `/parent` | Tableau de bord | Parent |
+| `/parent/enfants` | Mes enfants | Parent |
+| `/parent/enfants/:id` | Fiche d'un enfant (vue partielle) | Parent |
+| `/parent/enfants/:id/signaler` | Signaler un fait (enfant connu) | Parent |
+| `/parent/signaler` | Signaler un fait (choix de l'enfant d'abord) | Parent |
+| `/parent/rendez-vous` | Mes rendez-vous | Parent |
+| `/parent/rendez-vous/prendre` | Prendre rendez-vous : professionnels | Parent |
+| `/parent/rendez-vous/prendre/:partenaireId` | Réservation d'un créneau | Parent |
+| `/parent/ressources` | Ressources (accueil de la rubrique) | Parent |
+| `/parent/ressources/signaux` | Connaître les signaux : checklist et FAQ | Parent |
+| `/parent/ressources/faire-le-point` | Faire le point (quiz, variante parent) | Parent |
+| `/parent/ressources/reagir` | Comment réagir | Parent |
+| `/parent/contacts` | Contacts utiles : numéros et associations | Parent |
 
 **Garde de route** : un `PortalGuard` vérifie dans le store le portail « connecté ». S'il ne correspond pas, il redirige vers la page de connexion du portail.
 
@@ -290,31 +318,73 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 ### 7.4 Portail parents
 
-**Layout** : pensé **pour le mobile aussi**, avec une barre de navigation en bas sur mobile (Accueil, Mon enfant, Quiz, Ressources, Contacts) et une sidebar sur ordinateur (style : design.md §7.1). Le ton est encore plus chaleureux et pédagogique.
+**Layout** : pensé **pour le mobile aussi**, avec une sidebar sur ordinateur et une barre de navigation en bas sur mobile (style : design.md §7.1). Cinq entrées : **Accueil · Mes enfants · Rendez-vous · Ressources · Contacts**. Le ton est encore plus chaleureux et pédagogique.
 
-#### a) Accueil parent (`/parent`)
-- « Bonjour M. Durand », suivi d'une carte par enfant (prénom, classe, état du suivi en libellé adouci).
-- Le **prochain rendez-vous** et les **rappels** qui le concernent.
-- Raccourcis : « Signaler un fait », « Faire le point avec le quiz », « Je m'inquiète : que faire ? ».
-- Encart permanent « Besoin d'aide immédiate ? 3018 ».
+**Démo** : M. Durand a deux enfants au Collège Les Tilleuls. **Léa** (5ᵉ B) a un suivi en cours, **Hugo** (3ᵉ A) n'en a pas.
 
-#### b) Suivi de mon enfant (`/parent/enfant/:id`) ⭐ vue de démo
+#### a) Tableau de bord (`/parent`)
+- « Bonjour M. Durand », puis une **carte par enfant** : prénom, classe, établissement, état du suivi en libellé adouci. Un clic ouvre la fiche de l'enfant.
+- Bouton principal **« Signaler un fait »** (vers `/parent/signaler`).
+- **Prochain rendez-vous**, tous enfants confondus.
+- **Éléments récents** : les 5 derniers événements visibles par la famille (fait partagé, signalement et son statut, rendez-vous, action mise en place, recommandation du collège), avec l'enfant concerné.
+- Encart « Besoin d'aide immédiate ? 3018 ».
+
+#### b) Mes enfants (`/parent/enfants`)
+- Une carte par enfant (prénom, classe, établissement, état du suivi, prochain rendez-vous). Un clic ouvre la fiche.
+
+#### c) Fiche d'un enfant (`/parent/enfants/:id`) ⭐ vue de démo
+- **En-tête** : prénom, classe, établissement.
 - **État du suivi** : libellé adouci (pas de score) et nom du référent dans l'établissement.
-- **Rendez-vous** : à venir (date, participants) et passés (compte rendu, s'il a été partagé).
 - **Actions mises en place** : liste en lecture seule, avec leur statut (« En cours », « Réalisée »).
+- **Rendez-vous** de cet enfant : à venir et passés, avec l'établissement (compte rendu s'il a été partagé) ou avec un professionnel.
 - **Faits** : seulement les faits partagés et les signalements de la famille, avec le statut « Pris en compte » ou « En attente de lecture ».
+- **Recommandé par le collège** : les professionnels vers lesquels l'établissement oriente la famille, avec un bouton « Prendre rendez-vous ».
 - Gros bouton **« Signaler un nouveau fait »**.
+- **Enfant sans suivi** (Hugo) : un encart positif « Aucune situation signalée pour Hugo », le bouton « Signaler un fait » et un lien vers « Connaître les signaux ».
 - **Jamais affiché** : notes internes, faits internes, score, autres élèves impliqués.
 
-#### c) Signaler un fait (`/parent/enfant/:id/signaler`)
+#### d) Signaler un fait (`/parent/enfants/:id/signaler` ou `/parent/signaler`)
+- Depuis le tableau de bord : une **étape 0 « Pour quel enfant ? »**. Depuis la fiche, l'enfant est déjà connu.
 - Formulaire guidé en 3 étapes : *Quand et où ?* → *Que s'est-il passé ?* (nature avec des pictos, description avec des exemples) → *Pièces jointes et confirmation*.
 - Message de confirmation : « Merci. L'équipe de l'établissement a été informée et reviendra vers vous. »
 - Le fait est créé avec `source: 'famille'`, `statut: 'a_valider'` et `visibilite: 'partage'`. Il apparaît aussitôt côté établissement comme « À valider ».
+- Pour un enfant sans dossier (Hugo), l'envoi est simulé : la confirmation s'affiche, mais rien n'est créé côté établissement (hors périmètre de la démo).
 
-#### d) Quiz, ressources, annuaire : composants partagés (7.5 à 7.7), avec des textes adaptés aux parents.
+#### e) Mes rendez-vous (`/parent/rendez-vous`)
+- Onglets **À venir · Passés · Annulés**.
+- Une carte par rendez-vous : date et heure, enfant concerné, étiquette **« Établissement »** ou **« Professionnel »**, interlocuteur (participants, ou nom, type et adresse du professionnel).
+- Rendez-vous avec un professionnel à venir : bouton « Annuler », avec confirmation. Il passe alors dans « Annulés ».
+- Rendez-vous passé avec l'établissement : compte rendu, s'il a été partagé.
+- Bouton **« Prendre rendez-vous »**.
+
+#### f) Prendre rendez-vous (`/parent/rendez-vous/prendre`)
+- En haut, **« Recommandé par le collège »** : les professionnels recommandés pour l'un des enfants, avec le badge « Recommandé pour Léa » et le message éventuel du référent.
+- **Filtres** : type (Psychologue, Médiateur, Avocat, Médecin), zone, « Gratuit uniquement ».
+- Une carte par professionnel réservable (`rdvEnLigne`) : nom, type avec picto, zone, badge « Gratuit » ou « Payant », **prochaine disponibilité**, bouton « Prendre rendez-vous ».
+
+#### g) Réservation (`/parent/rendez-vous/prendre/:partenaireId`)
+Parcours de prise de rendez-vous en ligne avec créneaux, dans l'identité visuelle Paulo :
+1. **Choisir un créneau** : vue semaine (jours en colonnes, créneaux en boutons), semaine précédente ou suivante, jours sans créneau grisés.
+2. **Pour qui et pourquoi** : choix de l'enfant, motif dans une liste (première consultation, suivi, conseil aux parents…), note facultative.
+3. **Récapitulatif** : professionnel, adresse, date et heure, enfant, motif, puis « Confirmer le rendez-vous ».
+4. **Confirmation** (encart positif) : le rendez-vous apparaît dans « À venir », et le créneau n'est plus proposé.
+
+Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
+
+#### h) Ressources (`/parent/ressources`)
+- Accueil de la rubrique : deux grandes cartes, **« Connaître les signaux »** et **« Comment réagir »**.
+- **Connaître les signaux** (`/parent/ressources/signaux`) :
+  - la checklist des signaux (7.6) ;
+  - une **FAQ** en accordéons (« Mon enfant ne veut plus aller à l'école, est-ce forcément du harcèlement ? », « Que faire s'il ne veut pas en parler ? »…) ;
+  - en fin de page, l'encart **« Faire le point »**, qui ouvre l'auto-évaluation (`/parent/ressources/faire-le-point` : quiz 7.5 en variante parent, avec le choix de l'enfant). Le résultat alimente le dossier de l'enfant, comme avant.
+- **Comment réagir** (`/parent/ressources/reagir`) : la fiche « Je m'inquiète : que faire ? » et « Comment parler avec son enfant ».
+
+#### i) Contacts utiles (`/parent/contacts`)
+- **Numéros et associations** seulement : les partenaires de type `national`, `association` et `numerique`. Les professionnels sur rendez-vous sont dans 7.4 f.
+- Le 3018 et le 119 sont épinglés en haut. Chaque carte a un bouton « Appeler » (et « Écrire » s'il y a un e-mail).
 
 ### 7.5 Quiz de détection ⭐ vue de démo (composant partagé)
-- **Variante** selon le répondant (`parent` ou `personnel`) : environ 12 à 15 questions, dont la formulation est adaptée (« Votre enfant… » ou « L'élève… »).
+- **Variante** selon le répondant (`parent` ou `personnel`). Côté parent, il s'appelle **« Faire le point »** et se trouve à la suite de la FAQ (7.4 h) : environ 12 à 15 questions, dont la formulation est adaptée (« Votre enfant… » ou « L'élève… »).
 - Exemples de thèmes : changement d'humeur, refus d'aller à l'école, troubles du sommeil, objets abîmés ou perdus, isolement, réaction au téléphone, baisse des résultats, plaintes physiques (maux de ventre…), changement de trajet.
 - Format : une question par écran, avec le `Stepper` et des réponses sur une échelle (Jamais / Parfois / Souvent / Très souvent → 0 à 3). On peut revenir en arrière.
 - **Résultat** :
@@ -327,13 +397,14 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 ### 7.6 Checklist des signaux (composant partagé)
 - Des catégories en accordéon : **Physiques** · **Scolaires** · **Émotionnels et comportementaux** · **Sociaux** · **Numériques**.
 - Des onglets **« Signes qu'un enfant peut être harcelé »** et **« Signes qu'un enfant peut harceler »**.
-- Des cases à cocher locales (non enregistrées), et un CTA en bas : « Plusieurs signaux cochés ? Faites le quiz » ou « Contactez l'établissement ».
+- Des cases à cocher locales (non enregistrées), et un CTA en bas : « Plusieurs signaux cochés ? Faites le point » ou « Contactez l'établissement ».
 
 ### 7.7 Annuaire des partenaires (composant partagé)
 - Une grille de cartes : nom, type (avec une icône), description, zone, badge « Gratuit » ou « Payant », boutons « Appeler » et « Écrire » (liens `tel:` et `mailto:` fictifs).
 - Des filtres par type et une recherche par zone ou ville.
 - Les numéros nationaux sont épinglés en haut (3018, 119 Allô Enfance en danger, e-Enfance).
-- Côté établissement uniquement : un bouton « Orienter la famille vers ce partenaire », qui crée une action dans le dossier courant.
+- Côté établissement uniquement : un bouton « Orienter la famille vers ce partenaire », qui crée une action dans le dossier courant **et une `Recommandation` visible par la famille** (7.4 c et f).
+- Côté parents, l'annuaire est réparti entre **Contacts utiles** (7.4 i) et **Prendre rendez-vous** (7.4 f).
 
 ## 8. Jeu de données fictif (seed)
 
@@ -341,7 +412,8 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 - **Établissement** : Collège Les Tilleuls (ville fictive), académie fictive.
 - **Utilisateur établissement** : Mme Claire Martin, CPE et référente pHARe.
-- **Parents** : M. Paul Durand (père de Léa) et Mme Sophie Bernard (mère de Tom).
+- **Parents** : M. Paul Durand (père de Léa et d'Hugo) et Mme Sophie Bernard (mère de Tom).
+- **Hugo Durand** (3ᵉ A) : aucune situation, pour montrer l'état « tout va bien » côté parent.
 - **Situation 1 : « Groupe de classe 5ᵉ B »**, ouverte, niveau élevé.
   - Dossier **Léa Durand** (5ᵉ B), *élève ciblée* : 4 faits sur 10 jours, dont 1 cyber de gravité 3 et 1 fait signalé par la famille « à valider », un quiz parent élevé, et 1 rendez-vous famille planifié.
   - Dossier **Tom Bernard** (5ᵉ B), *auteur présumé* : 2 faits, un entretien selon la méthode de la préoccupation partagée planifié, niveau modéré.
@@ -349,7 +421,10 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 - **Situation 2 : « Bousculades récréation 6ᵉ A »**, en suivi, niveau modéré, 1 dossier.
 - **Situation 3 : « Moqueries 4ᵉ C »**, clôturée, avec des rappels anti-rechute J+30 et J+90 à venir.
 - **Catalogue d'actions** : environ 20 actions réparties dans les catégories de la section 5.2.
-- **Partenaires** : environ 10 (2 psychologues, 1 avocat spécialisé en droit des mineurs, 2 associations, 1 médiateur, 1 référent numérique, les numéros nationaux).
+- **Partenaires** : environ 10 (2 psychologues, 1 avocat spécialisé en droit des mineurs, 2 associations, 1 médiateur, 1 référent numérique, les numéros nationaux). Les psychologues, le médiateur, l'avocat et le médecin sont réservables (`rdvEnLigne`).
+- **Recommandation** : le collège recommande une psychologue pour Léa.
+- **RDV avec des professionnels** : 1 passé et 1 annulé, pour remplir les onglets de « Mes rendez-vous ».
+- **FAQ** : environ 8 questions.
 - **Rappels** : environ 8, dont 1 en retard et 2 aujourd'hui, pour que le tableau de bord soit vivant.
 
 Les dates sont **relatives à la date du jour** (`subDays(new Date(), n)`), pour que la démo reste cohérente quel que soit le jour où elle est présentée.
@@ -358,14 +433,14 @@ Les dates sont **relatives à la date du jour** (`subDays(new Date(), n)`), pour
 
 | # | Étape (voir vision.md section 7) | Écran |
 |---|---|---|
-| 1 | Le parent consulte la checklist puis fait le quiz | `/parent/ressources` → `/parent/quiz` |
-| 2 | Le parent signale un fait | `/parent/enfant/lea/signaler` |
+| 1 | Le parent consulte la checklist et la FAQ, puis fait le point | `/parent/ressources/signaux` → `/parent/ressources/faire-le-point` |
+| 2 | Le parent signale un fait | `/parent/enfants/lea/signaler` |
 | 3 | Le référent voit l'alerte | `/etablissement` (tableau de bord) |
 | 4 | Il valide le fait et en ajoute un | `/etablissement/dossiers/lea/journal` |
 | 5 | Il choisit les actions | `/etablissement/dossiers/lea/actions` |
 | 6 | Il prépare le rendez-vous et exporte | `…/rdv` → `…/export` |
 | 7 | Il consulte le dossier de l'auteur présumé | `/etablissement/dossiers/tom/actions` |
-| 8 | Le parent voit le rendez-vous et les actions | `/parent/enfant/lea` |
+| 8 | Le parent voit le rendez-vous, les actions et la psychologue recommandée, puis prend rendez-vous | `/parent/enfants/lea` → `/parent/rendez-vous/prendre/…` |
 | 9 | Clôture et anti-rechute | `…/actions` → modale de clôture |
 
 **Astuce de démo** : un sélecteur de portail discret en bas à droite (« Vue démo : Établissement ⇄ Parent ») permet de passer d'un portail à l'autre sans repasser par la connexion.
