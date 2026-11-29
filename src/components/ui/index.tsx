@@ -2,7 +2,8 @@
 // Charte Paulo v2, commune à tout le site : style « app » sur mobile, style « dashboard » à partir de md (900 px).
 // Le contexte de charte reste exposé (paulo / etablissement) pour les rares écarts de contenu entre portails.
 import { createContext, useContext, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { Hammer, Phone, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Hammer, Phone, type LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Mascotte, type PoseMascotte } from './Marque';
 
 export { Logo, Mascotte, type PoseMascotte } from './Marque';
@@ -106,16 +107,32 @@ export function Surtitre({ children, className = '' }: { children: ReactNode; cl
 // Teintes des cartes de chiffres : 1re blanche, puis bleus alternés (classes complètes)
 const TEINTES_CHIFFRE = ['bg-white', 'bg-teinte-1', 'bg-teinte-2', 'bg-teinte-3'] as const;
 
-/** Carte de chiffre clé (KPI) : libellé en majuscules, chiffre serif, détail. `rang` choisit la teinte. */
-export function CarteChiffre({ libelle, valeur, detail, rang = 0 }: { libelle: string; valeur: ReactNode; detail?: string; rang?: number }) {
-  return (
-    <div
-      className={`flex flex-col gap-1 rounded-2xl border border-ligne p-4 md:rounded-[18px] md:border-transparent md:px-5 md:py-[18px] md:shadow-carte ${TEINTES_CHIFFRE[rang % 4]}`}
-    >
-      <span className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-lien">{libelle}</span>
+/**
+ * Carte de chiffre clé (KPI) : libellé en majuscules, chiffre serif, détail. `rang` choisit la teinte.
+ * Avec `to`, la carte devient un lien vers la liste correspondante (un chemin, ou une ancre `#id` de la page).
+ */
+export function CarteChiffre({ libelle, valeur, detail, rang = 0, to }: { libelle: string; valeur: ReactNode; detail?: string; rang?: number; to?: string }) {
+  const classes = `flex flex-col gap-1 rounded-2xl border border-ligne p-4 md:rounded-[18px] md:border-transparent md:px-5 md:py-[18px] md:shadow-carte ${TEINTES_CHIFFRE[rang % 4]}`;
+  const contenu = (
+    <>
+      <span className="flex items-center justify-between gap-2 text-[12.5px] font-bold uppercase tracking-[0.1em] text-lien">
+        {libelle}
+        {to && <ChevronRight size={16} className="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />}
+      </span>
       <b className="font-titre text-[32px] leading-[1.05] tracking-[-0.03em] md:text-[40px]">{valeur}</b>
       {detail && <small className="text-sm text-muted">{detail}</small>}
-    </div>
+    </>
+  );
+  if (!to) return <div className={classes}>{contenu}</div>;
+  const lien = `group ${classes} ${CARTE_CLIQUABLE.etablissement} ${FOCUS_VISIBLE}`;
+  return to.startsWith('#') ? (
+    <a href={to} className={lien}>
+      {contenu}
+    </a>
+  ) : (
+    <Link to={to} className={lien}>
+      {contenu}
+    </Link>
   );
 }
 
