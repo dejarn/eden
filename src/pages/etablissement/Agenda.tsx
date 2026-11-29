@@ -1,13 +1,15 @@
 // Agenda : rendez-vous, points de contrôle et relances — docs/frontend.md §7.3 h
-// Version maquette : liste groupée par échéance (pas de vue semaine).
+// Grille de la semaine en haut, puis liste groupée par échéance (avec les relances à cocher).
 import { endOfWeek, format, isBefore, isToday, parseISO, startOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { BellRing, CalendarDays, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Card, PageHeader } from '../../components/ui';
 import type { Rappel } from '../../domain/types';
 import { useDemo } from '../../store/DemoStore';
 import { getEleve } from '../../store/selectors';
+import { GrilleSemaine, lundiParDefaut, type EvenementSemaine } from './agenda/GrilleSemaine';
 
 type Groupe = 'retard' | 'aujourdhui' | 'semaine' | 'plus_tard';
 const GROUPES: { id: Groupe; titre: string }[] = [
@@ -45,6 +47,20 @@ function groupeDe(iso: string, fait: boolean): Groupe {
 export default function Agenda() {
   const { state, dispatch } = useDemo();
   const debutJour = startOfDay(new Date()).toISOString();
+  const [lundi, setLundi] = useState(lundiParDefaut);
+
+  // Grille : rendez-vous non annulés (passés compris) et rappels (les rappels « rdv » doublonnent les rendez-vous)
+  const evenementsSemaine: EvenementSemaine[] = [
+    ...state.rendezVous
+      .filter((r) => !r.annule)
+      .map((r) => ({ id: r.id, date: r.date, titre: `Rendez-vous avec ${r.participants.join(', ')}`, dossierId: r.dossierId, genre: 'rdv' as const })),
+    ...state.rappels
+      .filter((r) => r.type !== 'rdv')
+      .map((r) => ({ id: r.id, date: r.date, titre: r.titre, dossierId: r.dossierId, genre: r.type === 'controle_rechute' ? ('controle' as const) : ('relance' as const) })),
+  ].map((e) => {
+    const el = getEleve(state, e.dossierId);
+    return { ...e, eleve: el ? `${el.prenom} ${el.nom}` : '' };
+  });
 
   // Rendez-vous des dossiers + points de contrôle et relances (les « rdv » des rappels doublonnent les rendez-vous)
   const elements: Element[] = [
@@ -59,15 +75,17 @@ export default function Agenda() {
   return (
     <>
       <PageHeader surtitre="Espace établissement" titre="Agenda" sousTitre="Rendez-vous, points de contrôle et relances de tous les élèves" />
+      <GrilleSemaine lundi={lundi} onChange={setLundi} evenements={evenementsSemaine} />
+      <h2 className="mb-4 mt-8 font-titre text-xl font-bold md:text-2xl">À faire et à venir</h2>
       <div className="space-y-6">
         {GROUPES.map(({ id, titre }) => {
           const liste = elements.filter((e) => groupeDe(e.date, !!e.rappel?.fait) === id);
           if (liste.length === 0) return null;
           return (
             <section key={id}>
-              <h2 className={`mb-2 font-bold ${id === 'retard' ? 'text-alerte' : ''}`}>
+              <h3 className={`mb-2 font-bold ${id === 'retard' ? 'text-alerte' : ''}`}>
                 {titre} ({liste.length})
-              </h2>
+              </h3>
               <Card className="py-2">
                 <ul className="divide-y divide-ligne">
                   {liste.map((e) => {

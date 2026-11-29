@@ -2,16 +2,16 @@
 import { useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Mail, Plus, X } from 'lucide-react';
+import { Eye, Lock, Mail, Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { RisqueBadge, VisibiliteTag } from '../../../components/dossier/badges';
-import { Badge, Button, Card, EmptyState } from '../../../components/ui';
+import { Badge, Button, Card, CARTE_NAVY, CARTE_PALE, CarteChiffre, classesBouton, EmptyState, TAG, useCharte } from '../../../components/ui';
 import { CHAMP_ETAB } from '../../../components/ui/Overlay';
 import { utilisateurEtablissement } from '../../../data/etablissements';
 import { LIBELLE_NATURE, LIBELLE_STATUT_ACTION } from '../../../domain/libelles';
 import type { RendezVous } from '../../../domain/types';
 import { useDemo } from '../../../store/DemoStore';
-import { getFaitsDossier } from '../../../store/selectors';
+import { getFaitsDossier, getSituation } from '../../../store/selectors';
 import { useDossierCourant } from './DossierLayout';
 
 const maintenant = () => new Date().toISOString();
@@ -20,17 +20,63 @@ const dateHeure = (iso: string) => format(parseISO(iso), "EEEE d MMMM 'à' HH'h'
 
 // ---------------------------------------------------------------- Synthèse (§7.3 d)
 
+interface EtapeChrono {
+  id: string;
+  date: string;
+  texte: string;
+  partage: boolean;
+}
+
 export function Synthese() {
   const { dossier, eleve } = useDossierCourant();
   const { state } = useDemo();
-  const faits = getFaitsDossier(state, dossier.id).slice(0, 3);
-  const actions = state.actions.filter((a) => a.dossierId === dossier.id && (a.statut === 'a_faire' || a.statut === 'en_cours'));
-  const prochainRdv = state.rendezVous
-    .filter((r) => r.dossierId === dossier.id && !r.annule && r.date >= maintenant())
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const charte = useCharte();
+  const tousFaits = getFaitsDossier(state, dossier.id);
+  const aValider = tousFaits.filter((f) => f.statut === 'a_valider').length;
+  const actionsDossier = state.actions.filter((a) => a.dossierId === dossier.id);
+  const actions = actionsDossier.filter((a) => a.statut === 'a_faire' || a.statut === 'en_cours');
+  const rdvs = state.rendezVous.filter((r) => r.dossierId === dossier.id && !r.annule);
+  const prochainRdv = rdvs.filter((r) => r.date >= maintenant()).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const situation = getSituation(state, dossier.situationId);
+  const notes = state.notes.filter((n) => n.dossierId === dossier.id).sort((a, b) => b.date.localeCompare(a.date));
+
+  // Chronologie : faits, rendez-vous et actions engagées, du plus ancien au plus récent
+  const chrono: EtapeChrono[] = [
+    ...tousFaits.map((f) => ({
+      id: f.id,
+      date: f.date,
+      texte: `${LIBELLE_NATURE[f.nature]} : ${f.lieu.toLowerCase()}${f.statut === 'a_valider' ? ' (signalé par la famille, à valider)' : ''}`,
+      partage: f.visibilite === 'partage',
+    })),
+    ...rdvs.map((r) => ({ id: r.id, date: r.date, texte: `Rendez-vous avec ${r.participants.filter((p) => p !== MOI).join(', ')}`, partage: r.partageFamille })),
+    ...actionsDossier.filter((a) => a.statut !== 'suggeree').map((a) => ({ id: a.id, date: a.echeance, texte: a.libelle, partage: a.partageFamille })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+
+  const partages = {
+    faits: tousFaits.filter((f) => f.visibilite === 'partage' && f.statut === 'valide').length,
+    actions: actionsDossier.filter((a) => a.partageFamille && a.statut !== 'suggeree').length,
+    rdvs: rdvs.filter((r) => r.partageFamille).length,
+  };
+
+  const kpis = [
+    { libelle: 'Ouvert le', valeur: situation ? format(parseISO(situation.dateOuverture), 'd MMM', { locale: fr }) : '-', detail: situation?.titre },
+    { libelle: 'Faits consignés', valeur: tousFaits.length, detail: aValider ? `dont ${aValider} à valider` : 'tous validés' },
+    {
+      libelle: 'Prochain rendez-vous',
+      valeur: prochainRdv ? format(parseISO(prochainRdv.date), 'd MMM', { locale: fr }) : '-',
+      detail: prochainRdv ? format(parseISO(prochainRdv.date), "EEEE 'à' HH'h'mm", { locale: fr }) : 'À planifier',
+    },
+    { libelle: 'Actions en cours', valeur: actions.length, detail: `${actionsDossier.filter((a) => a.statut === 'faite').length} terminée(s)` },
+  ];
 
   return (
     <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        {kpis.map((k, i) => (
+          <CarteChiffre key={k.libelle} libelle={k.libelle} valeur={k.valeur} detail={k.detail} rang={i} />
+        ))}
+      </div>
+
       {dossier.niveauRisque !== 'faible' && (
         <Card className="border-alerte/30 bg-alerte-light">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -48,57 +94,121 @@ export function Synthese() {
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <h2 className="mb-3 font-bold">Derniers faits</h2>
-          {faits.length === 0 ? (
-            <p className="text-sm text-muted">Aucun fait enregistré.</p>
+      <div className="grid gap-5 lg:grid-cols-2">
+        {/* Chronologie (carte pâle) */}
+        <section className={CARTE_PALE} aria-labelledby="chrono">
+          <h2 id="chrono" className="mb-4 font-titre text-xl font-bold md:text-2xl">
+            Chronologie
+          </h2>
+          {chrono.length === 0 ? (
+            <p className="text-sm text-muted">Rien n’a encore été consigné pour {eleve.prenom}.</p>
           ) : (
-            <ul className="space-y-3">
-              {faits.map((f) => (
-                <li key={f.id} className="text-sm">
-                  <p className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{format(parseISO(f.date), 'dd/MM/yyyy')}</span>
-                    <Badge className="bg-slate-100 text-slate-700">{LIBELLE_NATURE[f.nature]}</Badge>
-                    {f.statut === 'a_valider' && <Badge className="border-2 border-encre bg-transparent py-0 text-encre">À valider</Badge>}
-                  </p>
-                  <p className="mt-0.5 text-slate-600">{f.description}</p>
+            <ol>
+              {chrono.map((c, i) => {
+                const futur = c.date > maintenant();
+                const dernier = i === chrono.length - 1;
+                return (
+                  <li key={c.id} className={`relative ml-[7px] border-l-2 pl-6 ${dernier ? 'border-transparent' : 'border-encre pb-4'}`}>
+                    <span
+                      className={`absolute -left-[8px] top-[3px] h-3.5 w-3.5 rounded-full ${futur ? 'border-2 border-encre bg-white' : 'bg-encre'}`}
+                      aria-hidden
+                    />
+                    <p>
+                      <span className="font-bold">{format(parseISO(c.date), 'dd/MM/yyyy')}</span>
+                      {futur && <span className="text-sm font-bold text-lien"> · à venir</span>} · {c.texte}
+                    </p>
+                    <p className="flex items-center gap-1 text-sm text-muted">
+                      {c.partage ? <Eye size={13} aria-hidden /> : <Lock size={13} aria-hidden />}
+                      {c.partage ? 'Partagé avec la famille' : 'Interne'}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          <Link to="journal" className="mt-4 inline-block font-bold text-lien underline">
+            Ouvrir le journal complet
+          </Link>
+        </section>
+
+        {/* Actions en cours */}
+        <Card>
+          <h2 className="mb-3 font-titre text-xl font-bold md:text-2xl">Actions en cours</h2>
+          {actions.length === 0 ? (
+            <p className="text-sm text-muted">Aucune action engagée pour l’instant.</p>
+          ) : (
+            <ul className="divide-y divide-ligne">
+              {actions.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0">
+                  <span>
+                    <span className="block font-bold">{a.libelle}</span>
+                    <span className="text-sm text-muted">
+                      {a.responsable} · échéance {format(parseISO(a.echeance), 'dd/MM/yyyy')}
+                    </span>
+                  </span>
+                  <Badge className={a.statut === 'en_cours' ? TAG.navy : TAG.contour}>{LIBELLE_STATUT_ACTION[a.statut]}</Badge>
                 </li>
               ))}
             </ul>
           )}
-          <Link to="journal" className="mt-3 inline-block text-sm font-medium text-primary underline">
-            Ouvrir le journal
+          <Link to="actions" className="mt-4 inline-block font-bold text-lien underline">
+            {actions.length ? 'Gérer le plan d’action' : 'Voir les actions recommandées'}
           </Link>
         </Card>
 
-        <div className="space-y-6">
-          <Card>
-            <h2 className="mb-3 font-bold">Actions en cours</h2>
-            {actions.length === 0 ? (
-              <p className="text-sm text-muted">Aucune action en cours.</p>
-            ) : (
-              <ul className="space-y-2 text-sm">
-                {actions.map((a) => (
-                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span>{a.libelle}</span>
-                    <Badge className="bg-slate-100 text-slate-700">{LIBELLE_STATUT_ACTION[a.statut]}</Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-          <Card>
-            <h2 className="mb-2 font-bold">Prochain rendez-vous</h2>
-            {prochainRdv ? (
-              <p className="text-sm">
-                <span className="font-medium first-letter:uppercase">{dateHeure(prochainRdv.date)}</span> · {prochainRdv.participants.join(', ')}
-              </p>
-            ) : (
-              <p className="text-sm text-muted">Aucun rendez-vous prévu pour {eleve.prenom}.</p>
-            )}
-          </Card>
-        </div>
+        {/* Notes internes */}
+        <Card>
+          <h2 className="flex items-center gap-2 font-titre text-xl font-bold md:text-2xl">
+            <Lock size={18} aria-hidden /> Notes internes
+          </h2>
+          <p className="mb-3 text-sm text-muted">Jamais visibles par la famille.</p>
+          {notes.length === 0 ? (
+            <p className="text-sm text-muted">Aucune note pour l’instant.</p>
+          ) : (
+            <ul className="space-y-2">
+              {notes.slice(0, 2).map((n) => (
+                <li key={n.id} className="rounded-xl bg-fond px-4 py-3">
+                  <p>{n.texte}</p>
+                  <p className="mt-1 text-sm text-muted">
+                    {n.auteur} · {format(parseISO(n.date), 'dd/MM/yyyy')}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link to="journal" className="mt-4 inline-block font-bold text-lien underline">
+            Ajouter une note
+          </Link>
+        </Card>
+
+        {/* Ce que voit la famille (carte navy) */}
+        <section className={`flex flex-col gap-3 ${CARTE_NAVY}`} aria-labelledby="partage">
+          <p className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-sky">Partage avec la famille</p>
+          <h2 id="partage" className="font-titre text-xl font-bold md:text-2xl">
+            Ce que voit la famille
+          </h2>
+          <p className="text-[#C9D3EC]">
+            La famille voit uniquement les éléments marqués « Partagé ». Les notes internes, les faits internes et le niveau chiffré ne sont jamais
+            affichés.
+          </p>
+          <ul className="grid grid-cols-3 gap-2 text-center">
+            {[
+              [partages.faits, 'faits'],
+              [partages.actions, 'actions'],
+              [partages.rdvs, 'rendez-vous'],
+            ].map(([n, l]) => (
+              <li key={l} className="rounded-xl bg-white/10 px-2 py-3">
+                <b className="block font-titre text-3xl">{n}</b>
+                <span className="text-sm text-[#C9D3EC]">{l}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-auto pt-1">
+            <Link to="rdv" className={classesBouton(charte, 'primary')}>
+              Préparer le rendez-vous
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );

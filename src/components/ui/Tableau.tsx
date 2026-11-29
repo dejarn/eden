@@ -5,11 +5,14 @@ import { CHIP, CHIP_ACTIF, CHIP_INACTIF, FOCUS_VISIBLE } from '.';
 
 // ---------------------------------------------------------------- Tableau
 
-/** Conteneur de tableau : carte blanche, défilement horizontal si l'écran est étroit. */
-export function Tableau({ colonnes, children, label }: { colonnes: string[]; children: ReactNode; label: string }) {
+/**
+ * Conteneur de tableau : carte blanche, défilement horizontal si l'écran est étroit.
+ * `fixe` : colonnes de largeur égale, pour aligner plusieurs tableaux empilés.
+ */
+export function Tableau({ colonnes, children, label, fixe }: { colonnes: string[]; children: ReactNode; label: string; fixe?: boolean }) {
   return (
     <div className="overflow-x-auto rounded-carte bg-surface px-2 pt-2 shadow-carte">
-      <table className="w-full min-w-[820px] border-collapse text-[15px]" aria-label={label}>
+      <table className={`w-full min-w-[820px] border-collapse text-[15px] ${fixe ? 'table-fixed' : ''}`} aria-label={label}>
         <thead>
           <tr>
             {colonnes.map((c) => (
