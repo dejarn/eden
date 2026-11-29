@@ -1,8 +1,11 @@
-// Composants de base — voir docs/frontend.md §3.1 (styles : docs/design.md §7)
-// Chaque composant lit la charte courante : « paulo » (accueil public, portail parents)
-// ou « etablissement » (thème actuel, refonte en cours).
+// Composants de base — voir docs/frontend.md §3.1 (styles : docs/design.md §4)
+// Charte Paulo v2, commune à tout le site : style « app » sur mobile, style « dashboard » à partir de md (900 px).
+// Le contexte de charte reste exposé (paulo / etablissement) pour les rares écarts de contenu entre portails.
 import { createContext, useContext, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Hammer, Phone, type LucideIcon } from 'lucide-react';
+import { Mascotte, type PoseMascotte } from './Marque';
+
+export { Logo, Mascotte, type PoseMascotte } from './Marque';
 
 export type Charte = 'paulo' | 'etablissement';
 
@@ -14,36 +17,34 @@ export function CharteProvider({ charte, children }: { charte: Charte; children:
 
 export const useCharte = () => useContext(CharteContext);
 
+/** Anneau de focus commun (contour bleu de 3 px, comme le concept UI). */
+export const FOCUS_VISIBLE = 'focus:outline-none focus-visible:ring-[3px] focus-visible:ring-sky-dark focus-visible:ring-offset-1';
+
 // ---------------------------------------------------------------- Bouton
 
-export type VarianteBouton = 'primary' | 'secondary' | 'ghost' | 'outline';
+/**
+ * primary : action principale (sky, texte navy) · secondary / outline : contour navy ·
+ * ghost : sans fond · navy : bouton plein foncé · danger : action destructive.
+ */
+export type VarianteBouton = 'primary' | 'secondary' | 'ghost' | 'outline' | 'navy' | 'danger';
 
-const BASE_BOUTON: Record<Charte, string> = {
-  paulo:
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu focus-visible:ring-offset-2 focus-visible:ring-offset-fond disabled:opacity-50',
-  etablissement:
-    'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50',
-};
+// Mobile : 48 px, rayon 14. Desktop : 46 px, rayon 12.
+const BASE_BOUTON =
+  'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] border-2 border-transparent px-5 text-base font-bold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-[46px] md:rounded-xl ' +
+  FOCUS_VISIBLE;
 
-const STYLES_BOUTON: Record<Charte, Record<VarianteBouton, string>> = {
-  paulo: {
-    // Action : texte foncé sur orange (blanc sur orange interdit, design.md §2.3)
-    primary: 'bg-orange text-encre shadow-sm hover:-translate-y-0.5 hover:bg-orange-dark hover:shadow-md',
-    secondary: 'border-2 border-bleu bg-surface text-bleu hover:bg-bleu-light',
-    ghost: 'bg-transparent text-bleu hover:bg-bleu-light',
-    outline: 'border-2 border-bleu bg-surface text-bleu hover:bg-bleu-light',
-  },
-  etablissement: {
-    primary: 'bg-primary text-white hover:bg-primary-dark',
-    secondary: 'bg-secondary text-white hover:bg-secondary-dark',
-    ghost: 'bg-transparent text-slate-700 hover:bg-slate-100',
-    outline: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
-  },
+const STYLES_BOUTON: Record<VarianteBouton, string> = {
+  primary: 'fond-sky text-encre hover:brightness-105 md:shadow-bouton',
+  secondary: 'border-encre bg-white/55 text-encre hover:bg-pale',
+  outline: 'border-encre bg-white/55 text-encre hover:bg-pale',
+  ghost: 'bg-transparent text-encre hover:bg-pale',
+  navy: 'bg-bleu text-fond hover:bg-bleu-2',
+  danger: 'bg-alerte text-white hover:brightness-110',
 };
 
 /** Classes d'un bouton, pour styler aussi un `<Link>` comme un bouton. */
-export function classesBouton(charte: Charte, variante: VarianteBouton = 'primary') {
-  return `${BASE_BOUTON[charte]} ${STYLES_BOUTON[charte][variante]}`;
+export function classesBouton(_charte: Charte, variante: VarianteBouton = 'primary') {
+  return `${BASE_BOUTON} ${STYLES_BOUTON[variante]}`;
 }
 
 export function Button({
@@ -51,53 +52,91 @@ export function Button({
   className = '',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: VarianteBouton }) {
-  const charte = useCharte();
-  return <button className={`${classesBouton(charte, variant)} ${className}`} {...props} />;
+  return <button className={`${classesBouton(useCharte(), variant)} ${className}`} {...props} />;
 }
 
 // ---------------------------------------------------------------- Carte, badge
 
-const STYLE_CARTE: Record<Charte, string> = {
-  paulo: 'rounded-3xl bg-surface p-6 shadow-sm shadow-bleu/10',
-  etablissement: 'rounded-2xl border border-slate-100 bg-white p-5 shadow-sm',
-};
+// Mobile : carte bordée, sans ombre. Desktop : rayon 20, ombre douce, sans bordure.
+const STYLE_CARTE = 'rounded-2xl border border-ligne bg-surface p-5 md:rounded-carte md:border-transparent md:shadow-carte';
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`${STYLE_CARTE[useCharte()]} ${className}`}>{children}</div>;
+  return <div className={`${STYLE_CARTE} ${className}`}>{children}</div>;
 }
 
-/** Classes à ajouter à une carte cliquable (soulèvement au survol). */
+/** Variantes de carte du concept UI : pâle (info) et navy (mise en avant). */
+export const CARTE_PALE = 'rounded-2xl border border-[#B5D3F5] bg-pale p-5 md:rounded-carte md:border-transparent md:bg-slate-100';
+export const CARTE_NAVY = 'fond-navy rounded-2xl p-5 text-fond md:rounded-carte md:shadow-carte';
+
+/** Classes à ajouter à une carte cliquable. */
 export const CARTE_CLIQUABLE: Record<Charte, string> = {
-  paulo: 'transition duration-150 hover:-translate-y-1 hover:shadow-md',
-  etablissement: 'transition hover:shadow-md',
+  paulo: 'transition duration-150 hover:border-lien md:hover:shadow-[0_8px_24px_rgba(20,34,74,0.14)]',
+  etablissement: 'transition duration-150 hover:border-lien md:hover:shadow-[0_8px_24px_rgba(20,34,74,0.14)]',
 };
 
+/** Étiquette en pilule (12,5 px, gras). La couleur est passée par `className`. */
 export function Badge({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${className}`}>
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12.5px] font-bold ${className}`}>
       {children}
     </span>
   );
 }
 
-// ---------------------------------------------------------------- Pictogrammes et encarts (charte Paulo)
+/** Tons d'étiquette du concept UI (classes complètes). */
+export const TAG = {
+  neutre: 'bg-slate-100 text-encre',
+  pale: 'bg-pale text-lien',
+  navy: 'bg-bleu text-white',
+  contour: 'border-2 border-encre bg-transparent py-0 text-encre',
+  ok: 'bg-ok-light text-ok',
+  alerte: 'bg-alerte-light text-alerte',
+} as const;
+
+/** Filtres en pastilles (chips) : 44 px sur mobile, 40 px sur desktop ; actif = navy. */
+export const CHIP = `inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] px-4 transition duration-150 md:min-h-10 ${FOCUS_VISIBLE}`;
+export const CHIP_ACTIF = 'border-bleu bg-bleu font-bold text-white';
+export const CHIP_INACTIF = 'border-[#8A8F98] bg-white/60 text-encre hover:bg-pale';
+
+/** Surtitre en petites capitales (eyebrow). */
+export function Surtitre({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <p className={`text-[12.5px] font-bold uppercase tracking-[0.1em] text-lien ${className}`}>{children}</p>;
+}
+
+// Teintes des cartes de chiffres : 1re blanche, puis bleus alternés (classes complètes)
+const TEINTES_CHIFFRE = ['bg-white', 'bg-teinte-1', 'bg-teinte-2', 'bg-teinte-3'] as const;
+
+/** Carte de chiffre clé (KPI) : libellé en majuscules, chiffre serif, détail. `rang` choisit la teinte. */
+export function CarteChiffre({ libelle, valeur, detail, rang = 0 }: { libelle: string; valeur: ReactNode; detail?: string; rang?: number }) {
+  return (
+    <div
+      className={`flex flex-col gap-1 rounded-2xl border border-ligne p-4 md:rounded-[18px] md:border-transparent md:px-5 md:py-[18px] md:shadow-carte ${TEINTES_CHIFFRE[rang % 4]}`}
+    >
+      <span className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-lien">{libelle}</span>
+      <b className="font-titre text-[32px] leading-[1.05] tracking-[-0.03em] md:text-[40px]">{valeur}</b>
+      {detail && <small className="text-sm text-muted">{detail}</small>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Pictogrammes et encarts
 
 type TonPastille = 'vert' | 'bleu' | 'jaune' | 'orange' | 'blanc';
 
 const STYLE_PASTILLE: Record<TonPastille, string> = {
-  vert: 'bg-vert-light text-bleu',
-  bleu: 'bg-bleu-light text-bleu',
-  jaune: 'bg-jaune-light text-encre',
-  orange: 'bg-orange text-encre',
-  blanc: 'bg-surface text-bleu',
+  vert: 'bg-teinte-3 text-encre',
+  bleu: 'bg-teinte-2 text-encre',
+  jaune: 'bg-ok-light text-ok',
+  orange: 'bg-sky text-encre',
+  blanc: 'bg-surface text-encre',
 };
 
-const TAILLE_PASTILLE = { md: 'h-10 w-10', lg: 'h-14 w-14' };
+const TAILLE_PASTILLE = { md: 'h-10 w-10 rounded-xl', lg: 'h-14 w-14 rounded-2xl' };
 
-/** Pictogramme posé dans un cercle coloré — design.md §5. */
+/** Pictogramme posé dans un carré arrondi bleu pâle — design.md §5. */
 export function Pastille({ icone: Icone, ton = 'vert', taille = 'md' }: { icone: LucideIcon; ton?: TonPastille; taille?: 'md' | 'lg' }) {
   return (
-    <span className={`inline-flex shrink-0 items-center justify-center rounded-full ${TAILLE_PASTILLE[taille]} ${STYLE_PASTILLE[ton]}`}>
+    <span className={`inline-flex shrink-0 items-center justify-center ${TAILLE_PASTILLE[taille]} ${STYLE_PASTILLE[ton]}`}>
       <Icone size={taille === 'lg' ? 26 : 20} strokeWidth={2} aria-hidden />
     </span>
   );
@@ -106,18 +145,18 @@ export function Pastille({ icone: Icone, ton = 'vert', taille = 'md' }: { icone:
 type TonEncart = 'info' | 'positif';
 
 const STYLE_ENCART: Record<TonEncart, { fond: string; pastille: TonPastille }> = {
-  info: { fond: 'bg-vert-light', pastille: 'bleu' },
-  positif: { fond: 'bg-jaune-light', pastille: 'blanc' },
+  info: { fond: 'border-[#B5D3F5] bg-pale', pastille: 'blanc' },
+  positif: { fond: 'border-[#B6DCC4] bg-ok-light', pastille: 'blanc' },
 };
 
-/** Encart d'information ou de confirmation — design.md §7. */
+/** Encart d'information ou de confirmation — design.md §4. */
 export function Encart({ ton = 'info', icone, titre, children }: { ton?: TonEncart; icone: LucideIcon; titre?: string; children?: ReactNode }) {
   const style = STYLE_ENCART[ton];
   return (
-    <div className={`flex items-start gap-4 rounded-3xl p-5 ${style.fond}`}>
+    <div className={`flex items-start gap-4 rounded-2xl border p-5 md:rounded-carte ${style.fond}`}>
       <Pastille icone={icone} ton={style.pastille} />
       <div className="min-w-0 flex-1">
-        {titre && <p className="font-titre text-lg font-semibold text-bleu">{titre}</p>}
+        {titre && <p className="font-titre text-lg font-bold text-encre">{titre}</p>}
         {children && <div className="text-encre">{children}</div>}
       </div>
     </div>
@@ -126,33 +165,43 @@ export function Encart({ ton = 'info', icone, titre, children }: { ton?: TonEnca
 
 // ---------------------------------------------------------------- En-tête de page, états
 
-const STYLE_TITRE: Record<Charte, string> = {
-  paulo: 'font-titre text-2xl font-semibold text-bleu md:text-3xl',
-  etablissement: 'text-2xl font-semibold',
-};
-
-export function PageHeader({ titre, sousTitre, actions }: { titre: string; sousTitre?: string; actions?: ReactNode }) {
+/**
+ * En-tête de page : surtitre, titre serif (28 px mobile, 34 px desktop), actions à droite.
+ * `mascotte` : pose affichée à droite du titre sur mobile seulement.
+ */
+export function PageHeader({
+  titre,
+  sousTitre,
+  surtitre,
+  actions,
+  mascotte,
+}: {
+  titre: string;
+  sousTitre?: string;
+  surtitre?: string;
+  actions?: ReactNode;
+  mascotte?: PoseMascotte;
+}) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className={STYLE_TITRE[useCharte()]}>{titre}</h1>
-        {sousTitre && <p className="mt-1 text-muted">{sousTitre}</p>}
+      <div className="flex w-full min-w-0 items-start gap-3 md:w-auto md:flex-1">
+        <div className="min-w-0 flex-1">
+          {surtitre && <Surtitre className="mb-1.5">{surtitre}</Surtitre>}
+          <h1 className="font-titre text-[28px] font-bold leading-[1.15] text-encre md:text-[34px]">{titre}</h1>
+          {sousTitre && <p className="mt-1 text-sm text-muted md:text-base">{sousTitre}</p>}
+        </div>
+        {mascotte && <Mascotte pose={mascotte} />}
       </div>
-      {actions}
+      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
     </div>
   );
 }
 
-const STYLE_A_CONSTRUIRE: Record<Charte, string> = {
-  paulo: 'rounded-3xl border-2 border-dashed border-bleu/30 bg-surface/60 p-5 text-encre',
-  etablissement: 'rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 p-5 text-slate-600',
-};
-
 /** Encadré « à construire » pour les écrans du squelette. */
 export function AConstruire({ items, reference }: { items: string[]; reference?: string }) {
   return (
-    <div className={STYLE_A_CONSTRUIRE[useCharte()]}>
-      <p className="mb-2 flex items-center gap-2 font-medium">
+    <div className="rounded-2xl border-2 border-dashed border-ligne bg-surface/60 p-5 text-muted md:rounded-carte">
+      <p className="mb-2 flex items-center gap-2 font-bold text-encre">
         <Hammer size={18} aria-hidden /> À construire
         {reference && <span className="text-sm font-normal text-muted">· docs/frontend.md {reference}</span>}
       </p>
@@ -165,29 +214,24 @@ export function AConstruire({ items, reference }: { items: string[]; reference?:
   );
 }
 
-const STYLE_VIDE: Record<Charte, string> = {
-  paulo: 'rounded-3xl bg-surface p-6 text-center text-muted',
-  etablissement: 'rounded-xl bg-slate-50 p-6 text-center text-muted',
-};
-
 export function EmptyState({ message }: { message: string }) {
-  return <p className={STYLE_VIDE[useCharte()]}>{message}</p>;
+  return <p className="rounded-2xl border border-ligne bg-surface p-7 text-center text-muted md:rounded-carte md:border-transparent md:shadow-carte">{message}</p>;
 }
 
-/** Encart 3018 — design.md §7 */
+/** Encart 3018 : carte navy — design.md §4 */
 export function Encart3018() {
   return (
-    <section className="grid grid-cols-[auto_1fr] items-center gap-4 rounded-3xl bg-bleu p-6 text-white sm:flex">
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/15">
-        <Phone size={26} aria-hidden />
+    <section className={`grid grid-cols-[auto_1fr] items-center gap-4 sm:flex ${CARTE_NAVY}`}>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-sky">
+        <Phone size={24} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-titre text-lg font-semibold">Urgence ou besoin de parler&nbsp;?</p>
-        <p className="text-white/90">Gratuit, anonyme et confidentiel, 7 jours sur 7.</p>
+        <p className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-sky">Urgence ou besoin de parler&nbsp;?</p>
+        <p className="mt-0.5 text-[#C9D3EC]">Gratuit, anonyme et confidentiel, 7 jours sur 7.</p>
       </div>
       <a
         href="tel:3018"
-        className="col-span-2 rounded-full bg-white px-6 py-2 text-center font-titre text-2xl font-bold text-bleu transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-bleu"
+        className="fond-sky col-span-2 rounded-xl px-6 py-2 text-center font-titre text-2xl font-bold text-encre focus:outline-none focus-visible:ring-[3px] focus-visible:ring-white"
       >
         3018
       </a>

@@ -6,7 +6,7 @@ import { fr } from 'date-fns/locale';
 import { CalendarCheck, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { BadgeTarif, ChoixEnfant, FOCUS, ICONE_PARTENAIRE, heure } from '../../components/parent';
-import { Button, Card, Encart, EmptyState, PageHeader, Pastille, classesBouton } from '../../components/ui';
+import { Button, Card, Encart, EmptyState, Mascotte, PageHeader, Pastille, classesBouton } from '../../components/ui';
 import { parentConnecteId } from '../../data/etablissements';
 import { LIBELLE_TYPE_PARTENAIRE, getPartenaire } from '../../data/partenaires';
 import { creneauxDisponibles } from '../../domain/creneaux';
@@ -63,8 +63,8 @@ export default function Reservation() {
         onClick={() => setCreneau(c)}
         aria-pressed={choisi}
         aria-label={`${format(parseISO(c), 'EEEE d MMMM', { locale: fr })} à ${heure(c)}`}
-        className={`min-h-11 rounded-full px-2 font-semibold transition duration-150 ${FOCUS} ${
-          choisi ? 'bg-orange text-encre shadow-sm' : 'bg-surface text-bleu ring-2 ring-inset ring-bleu-light hover:bg-bleu-light'
+        className={`min-h-11 rounded-full px-2 font-bold transition duration-150 ${FOCUS} ${
+          choisi ? 'bg-sky text-encre ring-2 ring-inset ring-encre' : 'bg-white text-encre ring-[1.5px] ring-inset ring-slate-400 hover:bg-pale'
         }`}
       >
         {heure(c)}
@@ -85,7 +85,7 @@ export default function Reservation() {
     <Card className="flex flex-wrap items-center gap-4">
       <Pastille icone={Icone} ton="bleu" taille="lg" />
       <div className="min-w-0 flex-1">
-        <p className="font-titre text-xl font-semibold text-bleu">{pro.nom}</p>
+        <p className="font-titre text-xl font-bold text-bleu">{pro.nom}</p>
         <p className="text-muted">
           {LIBELLE_TYPE_PARTENAIRE[pro.type]} · {pro.zone}
         </p>
@@ -104,6 +104,7 @@ export default function Reservation() {
   if (etape === 4 && creneau && enfant) {
     return (
       <div className="mx-auto max-w-2xl space-y-6">
+        <Mascotte pose="reussite" taille={120} className="mx-auto" />
         <Encart ton="positif" icone={CalendarCheck} titre="Votre rendez-vous est confirmé">
           <p>
             {pro.nom}, le {format(parseISO(creneau), 'EEEE d MMMM', { locale: fr })} à {heure(creneau)}, pour {enfant.prenom}.
@@ -124,7 +125,7 @@ export default function Reservation() {
 
   return (
     <div className="space-y-6">
-      <PageHeader titre="Prendre rendez-vous" />
+      <PageHeader surtitre="Rendez-vous" mascotte="tablette" titre="Prendre rendez-vous" />
       {enTete}
 
       {/* Progression */}
@@ -161,7 +162,7 @@ export default function Reservation() {
             >
               <ChevronLeft aria-hidden />
             </button>
-            <p className="font-titre text-lg font-semibold text-bleu">
+            <p className="font-titre text-lg font-bold text-bleu">
               Du {format(jours[0], 'd MMMM', { locale: fr })} au {format(jours[jours.length - 1], 'd MMMM', { locale: fr })}
             </p>
             <button
@@ -183,7 +184,7 @@ export default function Reservation() {
               <div key={jour.toISOString()} className="flex flex-col gap-2">
                 <div className={`rounded-2xl px-2 py-2 text-center ${libresParJour[i].length ? 'bg-bleu-light text-bleu' : 'bg-fond text-muted'}`}>
                   <p className="text-sm font-medium capitalize">{format(jour, 'EEE', { locale: fr })}</p>
-                  <p className="font-titre font-semibold">{format(jour, 'd MMM', { locale: fr })}</p>
+                  <p className="font-titre font-bold">{format(jour, 'd MMM', { locale: fr })}</p>
                 </div>
                 {libresParJour[i].length === 0 ? (
                   <p className="py-2 text-center text-sm text-muted">Aucun créneau</p>
@@ -212,14 +213,14 @@ export default function Reservation() {
                     }`}
                   >
                     <span className="text-xs font-medium capitalize">{format(jour, 'EEE', { locale: fr })}</span>
-                    <span className="font-titre text-lg font-semibold leading-tight">{format(jour, 'd')}</span>
+                    <span className="font-titre text-lg font-bold leading-tight">{format(jour, 'd')}</span>
                   </button>
                 );
               })}
             </div>
             {jourMobile >= 0 ? (
               <>
-                <p className="mb-2 mt-4 font-semibold capitalize">{format(jours[jourMobile], 'EEEE d MMMM', { locale: fr })}</p>
+                <p className="mb-2 mt-4 font-bold capitalize">{format(jours[jourMobile], 'EEEE d MMMM', { locale: fr })}</p>
                 <div className="grid grid-cols-3 gap-2">{libresParJour[jourMobile].map((c) => boutonCreneau(c))}</div>
               </>
             ) : (
@@ -232,7 +233,7 @@ export default function Reservation() {
               {creneau ? (
                 <>
                   Créneau choisi :{' '}
-                  <span className="font-semibold text-encre">
+                  <span className="font-bold text-encre">
                     {format(parseISO(creneau), 'EEEE d MMMM', { locale: fr })} à {heure(creneau)}
                   </span>
                 </>
@@ -251,11 +252,11 @@ export default function Reservation() {
       {etape === 2 && (
         <Card className="space-y-6">
           <fieldset>
-            <legend className="mb-3 font-titre text-lg font-semibold text-bleu">Pour quel enfant ?</legend>
+            <legend className="mb-3 font-titre text-lg font-bold text-bleu">Pour quel enfant ?</legend>
             <ChoixEnfant enfants={enfants} valeur={enfantId} onChange={setEnfantId} />
           </fieldset>
           <fieldset>
-            <legend className="mb-3 font-titre text-lg font-semibold text-bleu">Motif du rendez-vous</legend>
+            <legend className="mb-3 font-titre text-lg font-bold text-bleu">Motif du rendez-vous</legend>
             <div className="flex flex-wrap gap-2">
               {MOTIFS.map((m) => (
                 <label
@@ -271,7 +272,7 @@ export default function Reservation() {
             </div>
           </fieldset>
           <label className="block">
-            <span className="font-titre text-lg font-semibold text-bleu">Note pour le professionnel (facultatif)</span>
+            <span className="font-titre text-lg font-bold text-bleu">Note pour le professionnel (facultatif)</span>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -305,7 +306,7 @@ export default function Reservation() {
             ].map(([titre, valeur]) => (
               <div key={titre} className="rounded-2xl bg-fond/60 px-4 py-3">
                 <dt className="text-sm text-muted">{titre}</dt>
-                <dd className="font-semibold first-letter:uppercase">{valeur}</dd>
+                <dd className="font-bold first-letter:uppercase">{valeur}</dd>
               </div>
             ))}
           </dl>

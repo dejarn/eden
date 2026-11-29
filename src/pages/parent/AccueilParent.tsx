@@ -2,8 +2,7 @@
 import { CalendarDays, CheckCircle2, History, Lightbulb, MessageSquare, MessageSquarePlus, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CarteEnfant, CarteRdv, TitreSection, dateCourte } from '../../components/parent';
-import { Card, Encart3018, EmptyState, classesBouton } from '../../components/ui';
-import { FormeSoleil, FormeSpirale } from '../../components/ui/Formes';
+import { Card, Encart3018, EmptyState, Mascotte, Surtitre, classesBouton } from '../../components/ui';
 import { parentConnecteId, parents } from '../../data/etablissements';
 import { useDemo } from '../../store/DemoStore';
 import { getEleve, getEnfantsParent, getEvenementsRecentsParent, getProchainRdvParent, type EvenementParent } from '../../store/selectors';
@@ -24,18 +23,20 @@ export default function AccueilParent() {
   const evenements = getEvenementsRecentsParent(state, parentConnecteId);
 
   return (
-    <div className="space-y-10">
-      {/* En-tête dynamique (formes décoratives autorisées ici, design.md §4) */}
-      <section className="relative isolate rounded-[2.5rem] bg-surface/50 py-8 pl-6 pr-28 md:px-10">
-        <FormeSoleil className="absolute right-2 top-1/2 -z-10 w-24 -translate-y-1/2 md:right-6 md:w-32" />
-        <FormeSpirale className="absolute bottom-3 right-44 -z-10 hidden w-16 md:block" />
-        <h1 className="animate-apparition font-titre text-3xl font-semibold text-bleu md:text-4xl">
-          Bonjour {parent.civilite} {parent.nom}
-        </h1>
-        <p className="mt-2 animate-apparition text-lg text-muted">Nous sommes là pour vous accompagner.</p>
-        <Link to="/parent/signaler" className={`mt-6 animate-apparition ${classesBouton('paulo', 'primary')}`}>
-          <MessageSquarePlus size={20} aria-hidden /> Signaler un fait
-        </Link>
+    <div className="space-y-8 md:space-y-10">
+      {/* En-tête : mascotte à droite sur mobile seulement (design.md §6) */}
+      <section className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <Surtitre className="mb-1.5">Espace parents</Surtitre>
+          <h1 className="animate-apparition font-titre text-[28px] font-bold leading-[1.15] text-encre md:text-[34px]">
+            Bonjour {parent.civilite} {parent.nom}
+          </h1>
+          <p className="mt-1 animate-apparition text-muted md:text-lg">Nous sommes là pour vous accompagner.</p>
+          <Link to="/parent/signaler" className={`mt-5 animate-apparition ${classesBouton('paulo', 'primary')}`}>
+            <MessageSquarePlus size={20} aria-hidden /> Signaler un fait
+          </Link>
+        </div>
+        <Mascotte pose="bienveillance" />
       </section>
 
       <section>
@@ -54,7 +55,7 @@ export default function AccueilParent() {
           <TitreSection
             icone={CalendarDays}
             action={
-              <Link to="/parent/rendez-vous" className={`rounded-full px-3 py-1 font-medium text-bleu hover:bg-bleu-light ${'focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu'}`}>
+              <Link to="/parent/rendez-vous" className={`rounded-full px-3 py-1 font-medium text-bleu hover:bg-pale ${'focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu'}`}>
                 Tous mes rendez-vous
               </Link>
             }

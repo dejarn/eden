@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router-dom';
 import { RisqueBadge, RoleBadge } from '../../../components/dossier/badges';
-import { EmptyState } from '../../../components/ui';
+import { EmptyState, Surtitre } from '../../../components/ui';
 import { Toast } from '../../../components/ui/Overlay';
 import { NIVEAU_COURT } from '../../../domain/libelles';
 import type { Dossier, Eleve } from '../../../domain/types';
@@ -52,12 +52,12 @@ export default function DossierLayout() {
 
   return (
     <>
-      <div className="no-print mb-4">
+      <div className="no-print mb-5">
+        <Surtitre className="mb-1.5">Dossier · {eleve.classe}</Surtitre>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">
+          <h1 className="font-titre text-[28px] font-bold leading-[1.15] md:text-[34px]">
             {eleve.prenom} {eleve.nom}
           </h1>
-          <span className="text-muted">{eleve.classe}</span>
           <RoleBadge role={dossier.role} />
           <RisqueBadge niveau={dossier.niveauRisque} />
         </div>
@@ -79,14 +79,20 @@ export default function DossierLayout() {
         )}
       </div>
 
-      <nav className="no-print mb-6 flex gap-1 overflow-x-auto border-b border-slate-200" aria-label="Onglets du dossier">
+      {/* Sélecteur segmenté du concept UI */}
+      <nav
+        className="no-print mb-6 inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border-[1.5px] border-ligne bg-white/60 p-1"
+        aria-label="Onglets du dossier"
+      >
         {ONGLETS.map((o) => (
           <NavLink
             key={o.label}
             to={o.to}
             end={o.end}
             className={({ isActive }) =>
-              `whitespace-nowrap border-b-2 px-4 py-2 font-medium ${isActive ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-800'}`
+              `flex min-h-9 items-center whitespace-nowrap rounded-[9px] px-3.5 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-sky-dark ${
+                isActive ? 'bg-bleu font-bold text-white' : 'text-encre hover:bg-pale'
+              }`
             }
           >
             {o.label}

@@ -12,7 +12,7 @@ export default function MesEnfants() {
 
   return (
     <>
-      <PageHeader titre="Mes enfants" sousTitre="Retrouvez le suivi de chacun de vos enfants." />
+      <PageHeader surtitre="Espace parents" mascotte="communaute" titre="Mes enfants" sousTitre="Retrouvez le suivi de chacun de vos enfants." />
       <div className="grid gap-4 sm:grid-cols-2">
         {enfants.map((e) => {
           const rdv = getProchainRdvParent(state, parentConnecteId, e.id);

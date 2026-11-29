@@ -16,15 +16,15 @@ export function RessourcesParent() {
   ];
   return (
     <>
-      <PageHeader titre="Ressources" sousTitre="Pour comprendre, repérer et savoir comment agir." />
+      <PageHeader surtitre="Ressources" mascotte="lecture" titre="Ressources" sousTitre="Pour comprendre, repérer et savoir comment agir." />
       <div className="grid gap-6 md:grid-cols-2">
         {rubriques.map((r) => (
-          <Link key={r.to} to={r.to} className={`group rounded-3xl ${FOCUS}`}>
+          <Link key={r.to} to={r.to} className={`group rounded-2xl md:rounded-carte ${FOCUS}`}>
             <Card className={`h-full ${CARTE_CLIQUABLE.paulo}`}>
               <Pastille icone={r.icone} ton="vert" taille="lg" />
-              <h2 className="mt-4 font-titre text-xl font-semibold text-bleu">{r.titre}</h2>
+              <h2 className="mt-4 font-titre text-xl font-bold text-bleu">{r.titre}</h2>
               <p className="mt-1 text-muted">{r.texte}</p>
-              <span className="mt-4 inline-flex items-center gap-1 font-semibold text-bleu">
+              <span className="mt-4 inline-flex items-center gap-1 font-bold text-bleu">
                 Lire <ArrowRight size={18} className="transition group-hover:translate-x-1" aria-hidden />
               </span>
             </Card>
@@ -39,7 +39,7 @@ export function RessourcesParent() {
 export function SignauxParent() {
   return (
     <div className="space-y-10">
-      <PageHeader titre="Connaître les signaux" sousTitre="Ces signes ne prouvent rien à eux seuls, mais plusieurs signes réunis doivent alerter." />
+      <PageHeader surtitre="Ressources" mascotte="recherche" titre="Connaître les signaux" sousTitre="Ces signes ne prouvent rien à eux seuls, mais plusieurs signes réunis doivent alerter." />
       <Checklist />
 
       <section>
@@ -67,7 +67,7 @@ export function SignauxParent() {
 export function FaireLePoint() {
   return (
     <>
-      <PageHeader titre="Faire le point" sousTitre="Une aide au repérage, pas un diagnostic." />
+      <PageHeader surtitre="Ressources" mascotte="idee" titre="Faire le point" sousTitre="Une aide au repérage, pas un diagnostic." />
       <Quiz repondant="parent" />
     </>
   );
@@ -91,7 +91,7 @@ export function ReagirParent() {
   ];
   return (
     <div className="space-y-10">
-      <PageHeader titre="Comment réagir" sousTitre="Vous vous inquiétez pour votre enfant ? Voici par où commencer." />
+      <PageHeader surtitre="Ressources" mascotte="encouragement" titre="Comment réagir" sousTitre="Vous vous inquiétez pour votre enfant ? Voici par où commencer." />
 
       <section>
         <TitreSection icone={HeartHandshake}>Je m’inquiète : que faire ?</TitreSection>
@@ -99,9 +99,9 @@ export function ReagirParent() {
           {etapes.map(([titre, texte], i) => (
             <li key={titre}>
               <Card className="flex gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange font-titre text-lg font-bold text-encre">{i + 1}</span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky font-titre text-lg font-bold text-encre">{i + 1}</span>
                 <div>
-                  <p className="font-titre text-lg font-semibold text-bleu">{titre}</p>
+                  <p className="font-titre text-lg font-bold text-bleu">{titre}</p>
                   <p className="mt-1">{texte}</p>
                 </div>
               </Card>
@@ -134,7 +134,7 @@ export function ReagirParent() {
 export function ContactsParent() {
   return (
     <>
-      <PageHeader titre="Contacts utiles" sousTitre="Des numéros et des associations à joindre facilement." />
+      <PageHeader surtitre="Contacts" mascotte="ecoute" titre="Contacts utiles" sousTitre="Des numéros et des associations à joindre facilement." />
       <Annuaire portail="parent" types={['national', 'association', 'numerique']} />
     </>
   );

@@ -23,9 +23,9 @@ npm run build   # tsc --noEmit + vite build : sert de vérification de types (pa
 - **Portail parents** : ne lire les données que via les sélecteurs `get*VisiblesParent`. Jamais de `NoteInterne`, de fait `interne`, de score chiffré (utiliser `libelleParent()`) ni d'information sur les autres élèves de la situation.
 - **Vocabulaire de l'interface** : « élève ciblé », « auteur présumé », « situation ». Jamais « victime » ni « harceleur ». Référence au protocole pHARe et au 3018.
 - **Démo** : l'id d'un dossier est égal à l'id de l'élève (`lea`, `tom`…). Les routes en dépendent.
-- **Tailwind** : pas de classes construites dynamiquement (`bg-${x}`), utiliser des tables de classes complètes (voir `THEME` dans `PortalLayout`).
+- **Tailwind** : pas de classes construites dynamiquement (`bg-${x}`), utiliser des tables de classes complètes (voir `STYLES_BOUTON` ou `TAG` dans `components/ui/index.tsx`). Les fonds dégradés sont des classes CSS (`fond-hero`, `fond-sidebar`…) dans `index.css`.
 - Un niveau de risque s'affiche toujours avec un libellé et une icône (`RisqueBadge`), jamais avec la couleur seule.
-- Les encadrés `<AConstruire>` listent ce qui reste à faire sur chaque écran : les retirer une fois l'écran fini.
+- **Périmètre maquette** : seul le scénario de démo (docs/frontend.md §9) est entièrement cliquable ; le reste montre les grandes lignes avec des données fictives. Ce qui est marqué *(hors démo)* dans frontend.md §7 n'est pas à construire. Plus aucun écran n'affiche d'encadré `<AConstruire>` : ne pas en remettre devant le jury.
 - Textes en français, dates via `date-fns` (`dd/MM/yyyy`).
 
 ## Git

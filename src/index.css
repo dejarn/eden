@@ -2,8 +2,79 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-fond text-encre font-sans antialiased;
+/* Charte Paulo v2 — docs/design.md. Deux graisses seulement : 400 et 700. */
+@layer base {
+  body {
+    @apply bg-fond font-sans text-base leading-[1.4] text-encre antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  .font-titre {
+    letter-spacing: -0.03em;
+  }
+}
+
+/*
+ * Fonds bleus du concept UI : dégradé bleu → blanc + grain qui s'estompe vers le bas.
+ * Grain : feTurbulence teinté bleu foncé, opacité ≈ 0,42 (design.md §2.3).
+ * Classes complètes, à poser telles quelles (pas de construction dynamique).
+ */
+@layer components {
+  /* Haut de page : dégradé sur 420 px (mobile) ou 300 px (desktop), puis fond sand */
+  .fond-hero {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='420'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100%25' height='100%25' fill='url(%23g)'/%3E%3C/mask%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .2 0 0 0 0 .5 0 0 0 .42 -.13'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' mask='url(%23m)'/%3E%3C/svg%3E")
+        top / 220px 420px repeat-x,
+      linear-gradient(180deg, #80b8f6 0%, #9cc7f9 18%, #b9d6fb 38%, #d3e5fc 60%, #e6f0fd 80%, #f1f6fc 100%) top / 100% 420px no-repeat,
+      #f1f6fc;
+  }
+  @media (min-width: 900px) {
+    .fond-hero {
+      background-size:
+        220px 300px,
+        100% 300px,
+        auto;
+    }
+  }
+
+  /* En-tête collant mobile, raccord avec le haut du dégradé */
+  .fond-entete {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .2 0 0 0 0 .5 0 0 0 .42 -.13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, #6baaf3, #80b8f6);
+  }
+
+  /* Écran d'accueil et de connexion : dégradé plein écran */
+  .fond-accueil {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='600'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100%25' height='100%25' fill='url(%23g)'/%3E%3C/mask%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .2 0 0 0 0 .5 0 0 0 .42 -.13'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' mask='url(%23m)'/%3E%3C/svg%3E")
+        top / 220px 600px repeat-x,
+      linear-gradient(180deg, #6baaf3 0%, #9cc7f9 24%, #c3dcfb 48%, #e3effd 74%, #f1f6fc 100%) top / 100% 640px no-repeat,
+      #f1f6fc;
+  }
+
+  /* Sidebar desktop : navy avec halo bleu en haut à droite */
+  .fond-sidebar {
+    background:
+      radial-gradient(90% 40% at 100% 0, rgba(76, 141, 235, 0.55), rgba(76, 141, 235, 0) 70%),
+      linear-gradient(180deg, #14224a 0%, #22336b 100%);
+  }
+
+  /* Carte sombre */
+  .fond-navy {
+    background: linear-gradient(145deg, #14224a 0%, #22336b 60%, #2d4a9e 130%);
+  }
+
+  /* Bouton principal */
+  .fond-sky {
+    background: linear-gradient(180deg, #9acbff, #7db6f4);
+  }
+
+  /* Barre d'onglets mobile */
+  .fond-onglets {
+    background: linear-gradient(180deg, #f8fbff, #eaf2fc);
+  }
 }
 
 /* docs/design.md §8 : aucune animation si l'utilisateur l'a demandé */

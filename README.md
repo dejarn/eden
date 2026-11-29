@@ -26,6 +26,6 @@ Ouvrir ensuite l'adresse affichée (par défaut http://localhost:5173).
 | `src/components/` | UI de base, layouts, badges, composants partagés (quiz, checklist, annuaire) |
 | `src/pages/` | Une page par route (`public/`, `etablissement/`, `parent/`) |
 
-Les encadrés en pointillés **« À construire »** listent ce qu'il reste à faire sur chaque écran, avec la section correspondante de `docs/frontend.md`.
+Seul le scénario de démo (`docs/frontend.md` §9) est entièrement cliquable. Les autres écrans montrent les grandes lignes avec des données fictives ; ce qui est marqué *(hors démo)* dans `docs/frontend.md` décrit le produit cible.
 
 Le bouton **« Réinitialiser la démo »**, dans la barre du haut, restaure les données de départ. Le bouton **« Vue démo »**, en bas à droite, passe d'un portail à l'autre.

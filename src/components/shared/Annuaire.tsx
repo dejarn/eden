@@ -3,27 +3,27 @@
 import { Mail, Phone } from 'lucide-react';
 import { LIBELLE_TYPE_PARTENAIRE, partenaires } from '../../data/partenaires';
 import type { Partenaire } from '../../domain/types';
-import { AConstruire, Badge, Card, useCharte, type Charte } from '../ui';
+import { Badge, Card, useCharte, type Charte } from '../ui';
 
 const STYLE: Record<Charte, { national: string; titre: string; gratuit: string; payant: string; bouton: string }> = {
   paulo: {
     national: 'ring-2 ring-bleu/30',
-    titre: 'font-titre text-lg font-semibold text-bleu',
-    gratuit: 'bg-vert-light text-encre',
+    titre: 'font-titre text-lg font-bold text-bleu',
+    gratuit: 'bg-pale text-lien',
     payant: 'bg-fond text-muted',
     bouton:
-      'inline-flex min-h-11 items-center gap-2 rounded-full bg-bleu-light px-4 font-semibold text-bleu hover:bg-bleu hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu focus-visible:ring-offset-2',
+      'inline-flex min-h-11 items-center gap-2 rounded-full bg-bleu-light px-4 font-bold text-bleu hover:bg-bleu hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu focus-visible:ring-offset-2',
   },
   etablissement: {
     national: 'border-primary/30',
-    titre: 'font-semibold',
-    gratuit: 'bg-risk-low-light text-risk-low',
+    titre: 'font-bold',
+    gratuit: 'bg-ok-light text-ok',
     payant: 'bg-slate-100 text-slate-600',
     bouton: 'inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline',
   },
 };
 
-export function Annuaire({ portail, types }: { portail: 'etablissement' | 'parent'; types?: Partenaire['type'][] }) {
+export function Annuaire({ types }: { portail: 'etablissement' | 'parent'; types?: Partenaire['type'][] }) {
   const style = STYLE[useCharte()];
   // Numéros nationaux épinglés en premier
   const tries = partenaires
@@ -56,12 +56,6 @@ export function Annuaire({ portail, types }: { portail: 'etablissement' | 'paren
           </Card>
         ))}
       </div>
-      {portail === 'etablissement' && (
-        <AConstruire
-          reference="§7.3 k"
-          items={['Numéros d’urgence épinglés (3018, 119, 17)', 'Filtres par type + recherche par zone', 'Bouton « Orienter la famille » (crée une action et une recommandation)', 'Bouton « Prendre rendez-vous » : réservation directe d’un créneau (§7.3 k)']}
-        />
-      )}
     </div>
   );
 }

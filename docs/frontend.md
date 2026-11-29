@@ -51,7 +51,7 @@ src/
 │   ├── layout/                # PortalLayout, Sidebar, Topbar, MobileNav
 │   ├── dossier/               # FaitCard, Timeline, RisqueBadge, ActionItem, RdvCard…
 │   └── shared/                # Checklist, Quiz, AnnuaireList
-├── assets/                    # Images (paulo.png : la mascotte)
+├── assets/                    # Logos SVG et mascotte/ (15 poses WebP)
 ├── pages/
 │   ├── public/                # Accueil, Login établissement, Login parent
 │   ├── etablissement/         # Pages du portail établissement
@@ -64,9 +64,7 @@ src/
 
 ## 3. Design system
 
-La charte graphique (couleurs, typographie, formes, pictogrammes, mascotte, styles des composants) est décrite dans **[design.md](design.md), qui fait foi**. Elle s'applique à l'accueil public et au portail parents.
-
-Le portail établissement est en cours de refonte : il garde son thème actuel (tokens `primary`, `fond`, `muted` et `risk-*` de `tailwind.config.js`) jusqu'à ce que sa charte soit décidée.
+La charte graphique (couleurs, typographie, formes, pictogrammes, mascotte, styles des composants) est décrite dans **[design.md](design.md), qui fait foi**. Elle s'applique à toute l'application : style « dashboard » sur desktop, style « app » sur mobile (bascule à 900 px). Les deux portails partagent la même coquille (`AppShell`).
 
 ### 3.1 Composants clés
 
@@ -246,8 +244,11 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 ## 7. Spécification des écrans
 
+> **Périmètre de la maquette.** La démo montre les grandes lignes de l'expérience, pas toutes ses fonctions. Le **scénario de démo** (section 9) est entièrement cliquable. Les autres écrans affichent des données fictives réalistes, avec peu d'interactions. Ce qui est marqué *(hors démo)* dans cette section décrit le produit cible et n'est pas construit dans la maquette.
+
+
 ### 7.1 Accueil (`/`)
-- Hero avec Paulo, la mascotte (design.md §6), une phrase de mission et deux grandes cartes : **« Je fais partie d'un établissement »** et **« Je suis parent »**.
+- Hero avec la mascotte sur mobile (design.md §6), une phrase de mission et deux grandes cartes : **« Je fais partie d'un établissement »** et **« Je suis parent »**.
 - Bloc « Reconnaître les signaux », qui renvoie vers la checklist publique.
 - Bandeau permanent **« Urgence ou besoin de parler ? 3018 »**.
 - En pied de page, la mention « Démonstration : données fictives ».
@@ -259,22 +260,22 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 ### 7.3 Portail établissement
 
-**Layout** : sidebar à gauche (**Tableau de bord · Alertes** avec compteur **· Situations · Agenda · Questionnaire · Ressources · Annuaire**), topbar avec le nom de l'établissement, le nom de l'utilisateur et le bouton « Réinitialiser la démo ». L'écran est pensé pour l'ordinateur, mais reste utilisable sur tablette. La charte de ce portail est en cours de refonte (voir design.md).
+**Layout** : sidebar à gauche (**Tableau de bord · Alertes** avec compteur **· Situations · Agenda · Questionnaire · Ressources · Annuaire**), bloc utilisateur et bouton « Réinitialiser la démo » en bas de la sidebar. Sur mobile : barre d'onglets (Tableau de bord, Alertes, Situations, Agenda, Plus). Style : design.md §7.
 
 #### a) Tableau de bord (`/etablissement`)
 - **Tuiles** : situations en cours · alertes élevées · faits à valider (signalés par les familles) · rendez-vous de la semaine. Chaque tuile mène à la liste correspondante.
 - **Alertes par élève**, classées par urgence (niveau puis score) : élève, classe, niveau (`RisqueBadge`), raison principale, lien vers la fiche.
 - **Derniers faits à valider** : les signalements des familles en attente, avec un lien vers le journal.
-- *(Optionnel)* Graphique du nombre de faits par semaine sur 8 semaines.
+- *(hors démo)* Graphique du nombre de faits par semaine sur 8 semaines.
 
 #### b) Alertes (`/etablissement/alertes`)
-- **Recherche par nom** d'élève.
+- *(hors démo)* **Recherche par nom** d'élève.
 - Une **carte par élève** (dossiers de niveau modéré ou élevé), classée par urgence : prénom, nom, classe, rôle, `RisqueBadge`, raisons en bref, date du dernier fait. Un clic ouvre la fiche élève.
 
 #### c) Situations (`/etablissement/situations`)
-- **Recherche par nom** d'élève ; filtres par statut et par niveau.
+- *(hors démo)* **Recherche par nom** d'élève ; filtres par statut et par niveau.
 - Une **carte par situation** : titre, statut, date d'ouverture, et les élèves impliqués regroupés par rôle (élève ciblé, auteur présumé, témoin), chacun avec son `RisqueBadge` et un lien vers sa fiche.
-- Bouton « Nouvelle situation » : modale simple (titre, élèves et rôles). L'enregistrement se fait dans le store.
+- *(hors démo)* Bouton « Nouvelle situation » : modale simple (titre, élèves et rôles).
 
 #### d) Fiche élève (`/etablissement/dossiers/:id`)
 - **En-tête** : prénom, nom, classe, `RoleBadge`, `RisqueBadge`, référent, liens vers les fiches des autres élèves de la même situation.
@@ -299,32 +300,32 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 - **Anti-rechute** : quand la situation passe en « Clôturée », une modale propose de planifier les points de contrôle J+15, J+30 et J+90. Ils apparaissent dans l'agenda.
 
 #### g) Rendez-vous (`…/rdv`)
-- Rendez-vous **prévus** et **passés** de l'élève, ainsi que ses points de contrôle à venir. Bouton « Planifier un rendez-vous ».
-- **Préparation** d'un rendez-vous : synthèse de la situation, chronologie résumée des faits, actions en cours et leur état, questionnaires récents, **points à aborder** (liste éditable avec des suggestions préremplies).
-- Champ « Compte rendu » après le rendez-vous, avec la case « Partager avec la famille ».
+- Rendez-vous **prévus** et **passés** de l'élève, ainsi que ses points de contrôle à venir. *(hors démo)* Bouton « Planifier un rendez-vous ».
+- **Préparation** du prochain rendez-vous : niveau, nombre de faits et d'actions, **points à aborder** (liste éditable, pré-remplie).
+- Rendez-vous passés avec leur compte rendu. *(hors démo)* Saisie du compte rendu.
 - Les personnes invitées reçoivent le rendez-vous par e-mail (simulé : « Invitation envoyée à … »).
 
 #### h) Agenda (`/etablissement/agenda`)
 - Un seul calendrier pour **les rendez-vous de tous les élèves** et **les points de contrôle et relances** (anti-rechute J+15, J+30, J+90 ; relance d'une famille ou d'un partenaire).
-- Vue semaine et vue liste groupée par « En retard », « Aujourd'hui », « Cette semaine » et « Plus tard », avec un filtre par type.
-- Sur un point de contrôle : case « Fait » et bouton « Reporter » (+7 jours).
+- Liste groupée par « En retard », « Aujourd'hui », « Cette semaine » et « Plus tard ». Case « Fait » sur les points de contrôle et les relances.
+- *(hors démo)* Vue semaine, filtre par type, bouton « Reporter » (+7 jours).
 
 #### i) Questionnaire de repérage (`/etablissement/questionnaire`) — voir 7.5
 - Étape 0 : choix de l'élève (recherche par nom ou classe). Le résultat est rattaché à son dossier, ou propose d'en créer un.
 
 #### j) Ressources (`/etablissement/ressources`)
 - **Signes chez un élève ciblé** et **signes chez un auteur présumé** (checklist 7.6, libellés professionnels).
-- **Protocole pHARe** : les étapes de traitement d'une situation.
+- **Protocole pHARe** : les grandes étapes de traitement d'une situation (repères simplifiés).
 
 #### k) Annuaire (`/etablissement/annuaire`) — voir 7.7
 - **Numéros d'urgence** épinglés en haut (3018, 119, 17).
-- **Partenaires** : psychologues, médiateurs, associations… Sur chaque partenaire :
+- **Partenaires** : psychologues, médiateurs, associations…, avec « Appeler » et « Écrire ». *(hors démo)* Sur chaque partenaire :
   - **« Orienter la famille »** : crée une action dans le dossier choisi et une recommandation visible par la famille (« Recommandé par l'établissement ») ;
   - **« Prendre rendez-vous »** (partenaires réservables) : réservation directe d'un créneau pour un rendez-vous d'équipe ou de concertation, rattaché au dossier choisi. Même parcours que côté parents (7.4 g), dans la charte établissement. Le rendez-vous apparaît dans l'agenda.
 
 ### 7.4 Portail parents
 
-**Layout** : pensé **pour le mobile aussi**, avec une sidebar sur ordinateur et une barre de navigation en bas sur mobile (style : design.md §7.1). Cinq entrées : **Accueil · Mes enfants · Rendez-vous · Ressources · Contacts**. Le ton est encore plus chaleureux et pédagogique.
+**Layout** : pensé **pour le mobile aussi**, avec une sidebar sur ordinateur et une barre de navigation en bas sur mobile (style : design.md §7). Cinq entrées : **Accueil · Mes enfants · Rendez-vous · Ressources · Contacts**. Le ton est encore plus chaleureux et pédagogique.
 
 **Démo** : M. Durand a deux enfants au Collège Les Tilleuls. **Léa** (5ᵉ B) a un suivi en cours, **Hugo** (3ᵉ A) n'en a pas.
 
@@ -351,7 +352,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 #### d) Signaler un fait (`/parent/enfants/:id/signaler` ou `/parent/signaler`)
 - Depuis le tableau de bord : une **étape 0 « Pour quel enfant ? »**. Depuis la fiche, l'enfant est déjà connu.
-- Formulaire guidé en 3 étapes : *Quand et où ?* → *Que s'est-il passé ?* (nature avec des pictos, description avec des exemples) → *Pièces jointes et confirmation*.
+- Formulaire court sur une seule page : *Quand ? Où ?*, *Que s'est-il passé ?* (nature avec des pictos, description avec un exemple), pièce jointe simulée.
 - Message de confirmation : « Merci. L'équipe de l'établissement a été informée et reviendra vers vous. »
 - Le fait est créé avec `source: 'famille'`, `statut: 'a_valider'` et `visibilite: 'partage'`. Il apparaît aussitôt côté établissement comme « À valider ».
 - Pour un enfant sans dossier (Hugo), l'envoi est simulé : la confirmation s'affiche, mais rien n'est créé côté établissement (hors périmètre de la démo).
@@ -392,7 +393,7 @@ Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
 ### 7.5 Questionnaire de repérage ⭐ vue de démo (composant partagé)
 - **Variante** selon le répondant (`parent` ou `personnel`). Côté établissement, il s'appelle **« Questionnaire de repérage »** ; côté parent, **« Faire le point »** et se trouve à la suite de la FAQ (7.4 h) : environ 12 à 15 questions, dont la formulation est adaptée (« Votre enfant… » ou « L'élève… »).
 - Exemples de thèmes : changement d'humeur, refus d'aller à l'école, troubles du sommeil, objets abîmés ou perdus, isolement, réaction au téléphone, baisse des résultats, plaintes physiques (maux de ventre…), changement de trajet.
-- Format : une question par écran, avec le `Stepper` et des réponses sur une échelle (Jamais / Parfois / Souvent / Très souvent → 0 à 3). On peut revenir en arrière.
+- Format maquette : **5 questions sur une seule page** (humeur, école, isolement, numérique, corps), réponses sur une échelle (Jamais / Parfois / Souvent / Très souvent → 0 à 3). *(hors démo)* Questionnaire complet, une question par écran avec le `Stepper`.
 - **Résultat** :
   - niveau de préoccupation (faible, modéré, élevé) avec un texte bienveillant ;
   - les signaux relevés (questions qui ont obtenu au moins 2) ;
@@ -401,13 +402,13 @@ Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
 - Le résultat est enregistré dans le store (`QuizReponse`) et **alimente le score de risque** du dossier de l'élève.
 
 ### 7.6 Checklist des signaux (composant partagé)
-- Des catégories en accordéon : **Physiques** · **Scolaires** · **Émotionnels et comportementaux** · **Sociaux** · **Numériques**.
+- Des catégories (en cartes ; *(hors démo)* en accordéon) : **Physiques** · **Scolaires** · **Émotionnels et comportementaux** · **Sociaux** · **Numériques**.
 - Des onglets **« Signes qu'un enfant peut être harcelé »** et **« Signes qu'un enfant peut harceler »**.
-- Des cases à cocher locales (non enregistrées), et un CTA en bas : « Plusieurs signaux cochés ? Faites le point » ou « Contactez l'établissement ».
+- Des cases à cocher locales (non enregistrées). *(hors démo)* Un CTA en bas selon le nombre de signaux cochés : « Faites le point » ou « Contactez l'établissement ».
 
 ### 7.7 Annuaire des partenaires (composant partagé)
 - Une grille de cartes : nom, type (avec une icône), description, zone, badge « Gratuit » ou « Payant », boutons « Appeler » et « Écrire » (liens `tel:` et `mailto:` fictifs).
-- Des filtres par type et une recherche par zone ou ville.
+- Côté parents (Prendre rendez-vous) : filtres par type, zone et gratuité. *(hors démo)* Mêmes filtres côté établissement.
 - Les numéros nationaux sont épinglés en haut (3018, 119 Allô Enfance en danger, e-Enfance).
 - Côté établissement uniquement : un bouton « Orienter la famille », qui crée une action dans le dossier choisi **et une `Recommandation` visible par la famille** (7.4 c et f), et un bouton « Prendre rendez-vous » pour les partenaires réservables (7.3 k).
 - Côté parents, l'annuaire est réparti entre **Contacts utiles** (7.4 i) et **Prendre rendez-vous** (7.4 f).

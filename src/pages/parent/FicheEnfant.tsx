@@ -24,7 +24,7 @@ import {
 const STATUT_ACTION: Record<Exclude<ActionPlan['statut'], 'suggeree'>, { libelle: string; style: string; icone: typeof Clock }> = {
   a_faire: { libelle: 'Prévue', style: 'bg-fond text-encre', icone: Clock },
   en_cours: { libelle: 'En cours', style: 'bg-bleu-light text-bleu', icone: Clock },
-  faite: { libelle: 'Réalisée', style: 'bg-jaune-light text-encre', icone: CheckCircle2 },
+  faite: { libelle: 'Réalisée', style: 'bg-ok-light text-ok', icone: CheckCircle2 },
 };
 
 export default function FicheEnfant() {
@@ -52,7 +52,7 @@ export default function FicheEnfant() {
 
   return (
     <div className="space-y-10">
-      <PageHeader titre={eleve.prenom} sousTitre={`${eleve.classe}${etab ? ` · ${etab.nom}` : ''}`} actions={boutonSignaler} />
+      <PageHeader surtitre="Suivi de votre enfant" mascotte="protection" titre={eleve.prenom} sousTitre={`${eleve.classe}${etab ? ` · ${etab.nom}` : ''}`} actions={boutonSignaler} />
 
       {dossier ? (
         <SuiviEnCours dossierId={dossier.id} />
@@ -73,7 +73,7 @@ export default function FicheEnfant() {
           <div className="space-y-6">
             {aVenir.length > 0 && (
               <div className="space-y-3">
-                <h3 className="font-semibold text-muted">À venir</h3>
+                <h3 className="font-bold text-muted">À venir</h3>
                 {aVenir.map((r) => (
                   <CarteRdv key={r.id} rdv={r} />
                 ))}
@@ -81,7 +81,7 @@ export default function FicheEnfant() {
             )}
             {passes.length > 0 && (
               <div className="space-y-3">
-                <h3 className="font-semibold text-muted">Passés</h3>
+                <h3 className="font-bold text-muted">Passés</h3>
                 {passes.map((r) => (
                   <CarteRdv key={r.id} rdv={r} />
                 ))}
@@ -109,12 +109,12 @@ function SuiviEnCours({ dossierId }: { dossierId: string }) {
         <Pastille icone={HeartHandshake} ton="vert" taille="lg" />
         <div className="min-w-0 flex-1">
           <p className="text-muted">État du suivi</p>
-          <p className="font-titre text-xl font-semibold text-bleu">{libelleParent(dossier.niveauRisque)}</p>
+          <p className="font-titre text-xl font-bold text-bleu">{libelleParent(dossier.niveauRisque)}</p>
         </div>
         {referent && (
           <div className="min-w-0">
             <p className="text-muted">Votre contact dans l’établissement</p>
-            <p className="font-semibold">
+            <p className="font-bold">
               {referent.civilite} {referent.prenom} {referent.nom}
             </p>
             {referent.fonction && <p className="text-sm text-muted">{referent.fonction}</p>}
@@ -135,7 +135,7 @@ function SuiviEnCours({ dossierId }: { dossierId: string }) {
                   <Pastille icone={Icone} ton="bleu" taille="lg" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-titre text-lg font-semibold text-bleu">{pro.nom}</p>
+                      <p className="font-titre text-lg font-bold text-bleu">{pro.nom}</p>
                       <BadgeTarif gratuit={pro.gratuit} />
                     </div>
                     <p className="text-muted">
@@ -196,7 +196,7 @@ function SuiviEnCours({ dossierId }: { dossierId: string }) {
                       <span className="font-medium">{format(parseISO(f.date), 'dd/MM/yyyy')}</span>
                       {f.source === 'famille' &&
                         (f.statut === 'valide' ? (
-                          <Badge className="bg-jaune-light text-encre">
+                          <Badge className="bg-ok-light text-ok">
                             <CheckCircle2 size={14} aria-hidden /> Pris en compte
                           </Badge>
                         ) : (

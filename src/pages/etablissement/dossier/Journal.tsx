@@ -17,8 +17,8 @@ const MOI = `${utilisateurEtablissement.civilite} ${utilisateurEtablissement.nom
 
 const STYLE_GRAVITE: Record<1 | 2 | 3, string> = {
   1: 'bg-slate-100 text-slate-700',
-  2: 'bg-amber-100 text-amber-900',
-  3: 'bg-risk-high-light text-risk-high',
+  2: 'bg-niveau-modere-light text-niveau-modere',
+  3: 'bg-alerte-light text-alerte',
 };
 
 type TypeEntree = 'tout' | 'fait' | 'rdv' | 'action';
@@ -76,7 +76,7 @@ export default function Journal() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Journal de {eleve.prenom}</h2>
+        <h2 className="font-titre text-xl font-bold md:text-2xl">Journal de {eleve.prenom}</h2>
         <Button onClick={() => setFormulaireOuvert(true)}>
           <Plus size={18} aria-hidden /> Ajouter un fait
         </Button>
@@ -85,7 +85,7 @@ export default function Journal() {
       {/* Faits signalés par la famille, à valider */}
       {aValider.length > 0 && (
         <section aria-labelledby="a-valider">
-          <h3 id="a-valider" className="mb-3 flex items-center gap-2 font-semibold text-amber-900">
+          <h3 id="a-valider" className="mb-3 flex items-center gap-2 font-bold text-encre">
             <MessageSquareWarning size={18} aria-hidden /> À valider ({aValider.length})
           </h3>
           <div className="space-y-3">
@@ -188,14 +188,14 @@ function Filtre({ label, valeur, onChange, options }: { label: string; valeur: s
 
 function FaitCard({ fait, miseEnAvant, children }: { fait: Fait; miseEnAvant?: boolean; children?: ReactNode }) {
   return (
-    <Card className={miseEnAvant ? 'border-amber-300 bg-amber-50' : 'py-4'}>
+    <Card className={miseEnAvant ? 'border-2 border-sky-dark bg-survol md:border-sky-dark' : 'py-4'}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-medium">{format(parseISO(fait.date), 'dd/MM/yyyy HH:mm')}</span>
         <span className="text-muted">· {fait.lieu}</span>
         <Badge className="bg-slate-100 text-slate-700">{LIBELLE_NATURE[fait.nature]}</Badge>
         <Badge className={STYLE_GRAVITE[fait.gravite]}>Gravité : {LIBELLE_GRAVITE[fait.gravite].libelle.toLowerCase()}</Badge>
         <VisibiliteTag visibilite={fait.visibilite} />
-        {fait.statut === 'a_valider' && <Badge className="bg-amber-200 text-amber-900">Signalé par la famille · à valider</Badge>}
+        {fait.statut === 'a_valider' && <Badge className="border-2 border-encre bg-transparent py-0 text-encre">Signalé par la famille · à valider</Badge>}
       </div>
       <p className="mt-2">{fait.description}</p>
       <p className="mt-1 text-sm text-muted">
@@ -223,7 +223,7 @@ function NotesInternes({ dossierId, notes }: { dossierId: string; notes: { id: s
   };
   return (
     <section aria-labelledby="notes-internes" className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-      <h3 id="notes-internes" className="flex items-center gap-2 font-semibold">
+      <h3 id="notes-internes" className="flex items-center gap-2 font-bold">
         <Lock size={18} aria-hidden /> Notes internes
       </h3>
       <p className="text-sm text-muted">Jamais partagées avec la famille.</p>

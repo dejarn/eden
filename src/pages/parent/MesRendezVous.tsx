@@ -67,6 +67,8 @@ export default function MesRendezVous() {
   return (
     <>
       <PageHeader
+        surtitre="Rendez-vous"
+        mascotte="calendrier"
         titre="Mes rendez-vous"
         sousTitre="Avec l’établissement et avec les professionnels."
         actions={

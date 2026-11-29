@@ -43,7 +43,7 @@ export default function Actions() {
       {/* Synthèse de l'alerte */}
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Niveau de préoccupation</h2>
+          <h2 className="font-titre text-xl font-bold md:text-2xl">Niveau de préoccupation</h2>
           <RisqueBadge niveau={dossier.niveauRisque} />
         </div>
         <Jauge score={dossier.scoreRisque} />
@@ -67,14 +67,14 @@ export default function Actions() {
 
       {/* Actions recommandées */}
       <section>
-        <h2 className="text-lg font-semibold">Actions recommandées</h2>
+        <h2 className="font-titre text-xl font-bold md:text-2xl">Actions recommandées</h2>
         <p className="mb-4 text-sm text-muted">
           Selon le rôle ({dossier.role === 'cible' ? 'élève ciblé' : dossier.role === 'auteur_presume' ? 'auteur présumé' : 'témoin'}) et le niveau de préoccupation, d’après le protocole pHARe.
         </p>
         <div className="space-y-6">
           {parCategorie.map(({ categorie, actions }) => (
             <div key={categorie}>
-              <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{LIBELLE_CATEGORIE[categorie]}</h3>
+              <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{LIBELLE_CATEGORIE[categorie]}</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 {actions.map((a) => (
                   <Card key={a.id} className="flex flex-col py-4">
@@ -82,7 +82,7 @@ export default function Actions() {
                     <p className="mt-1 text-sm text-slate-600">{a.description}</p>
                     <div className="mt-auto pt-3">
                       {dansLePlan.has(a.id) ? (
-                        <Badge className="bg-risk-low-light text-risk-low">
+                        <Badge className="bg-ok-light text-ok">
                           <Check size={14} aria-hidden /> Dans le plan d’action
                         </Badge>
                       ) : (
@@ -101,7 +101,7 @@ export default function Actions() {
 
       {/* Plan d'action */}
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Plan d’action de {eleve.prenom}</h2>
+        <h2 className="mb-3 font-titre text-xl font-bold md:text-2xl">Plan d’action de {eleve.prenom}</h2>
         {plan.length === 0 ? (
           <EmptyState message="Aucune action pour l’instant. Ajoutez des actions recommandées ci-dessus." />
         ) : (
@@ -117,7 +117,7 @@ export default function Actions() {
       {situation && (
         <Card className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold">Situation : {situation.titre}</h2>
+            <h2 className="font-bold">Situation : {situation.titre}</h2>
             <p className="text-sm text-muted">
               {situation.statut === 'cloturee' ? 'Situation clôturée. Les points de contrôle sont dans l’agenda.' : 'Une fois la situation apaisée, clôturez-la et planifiez les points de contrôle anti-rechute.'}
             </p>
@@ -146,9 +146,9 @@ function Jauge({ score }: { score: number }) {
     <div className="mt-4" aria-hidden>
       <div className="relative pt-3">
         <div className="flex h-3 overflow-hidden rounded-full">
-          <div className="w-[35%] bg-risk-low/50" />
-          <div className="w-[30%] bg-risk-medium/50" />
-          <div className="w-[35%] bg-risk-high/50" />
+          <div className="w-[35%] bg-ok/50" />
+          <div className="w-[30%] bg-niveau-modere/50" />
+          <div className="w-[35%] bg-alerte/50" />
         </div>
         <div className="absolute top-0 h-6 w-1 -translate-x-1/2 rounded-full bg-slate-800" style={{ left: `${Math.min(Math.max(score, 1), 99)}%` }} />
       </div>
@@ -179,7 +179,7 @@ function ActionItem({ action }: { action: ActionPlan }) {
             notifier(`« ${action.libelle} » retirée du plan.`);
           }}
           aria-label={`Retirer « ${action.libelle} » du plan`}
-          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-risk-high focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-alerte focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Trash2 size={18} aria-hidden />
         </button>

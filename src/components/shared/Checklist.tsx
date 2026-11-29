@@ -2,21 +2,21 @@
 import { useState } from 'react';
 import { CATEGORIES_CHECKLIST, checklist } from '../../data/checklist';
 import type { SignalChecklist } from '../../domain/types';
-import { AConstruire, Card, useCharte, type Charte } from '../ui';
+import { CHIP, CHIP_ACTIF, CHIP_INACTIF, Card, useCharte, type Charte } from '../ui';
 
 const STYLE: Record<Charte, { onglet: string; actif: string; inactif: string; titre: string; case: string }> = {
   paulo: {
-    onglet: 'min-h-11 rounded-full px-5 py-2 font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu focus-visible:ring-offset-2 focus-visible:ring-offset-fond',
-    actif: 'bg-bleu text-white',
-    inactif: 'bg-surface text-bleu hover:bg-bleu-light',
-    titre: 'mb-3 font-titre text-lg font-semibold text-bleu',
+    onglet: CHIP,
+    actif: CHIP_ACTIF,
+    inactif: CHIP_INACTIF,
+    titre: 'mb-3 font-titre text-lg font-bold text-bleu',
     case: 'mt-1 h-4 w-4 accent-bleu',
   },
   etablissement: {
-    onglet: 'rounded-xl px-4 py-2 text-sm font-medium',
-    actif: 'bg-slate-800 text-white',
-    inactif: 'bg-white text-slate-600',
-    titre: 'mb-2 font-semibold',
+    onglet: CHIP,
+    actif: CHIP_ACTIF,
+    inactif: CHIP_INACTIF,
+    titre: 'mb-2 font-bold',
     case: 'mt-1',
   },
 };
@@ -69,7 +69,6 @@ export function Checklist() {
         );
       })}
 
-      <AConstruire reference="§7.6" items={['Accordéons par catégorie', 'CTA « Faites le point » / « Contactez l’établissement » selon le nombre de signaux cochés']} />
     </div>
   );
 }

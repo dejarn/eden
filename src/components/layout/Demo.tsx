@@ -1,20 +1,13 @@
 import { ArrowLeftRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useDemo } from '../../store/DemoStore';
-import { useCharte, type Charte } from '../ui';
-
-const STYLE_PIED: Record<Charte, { pied: string; lien: string }> = {
-  paulo: { pied: 'bg-transparent text-muted', lien: 'font-semibold text-bleu underline' },
-  etablissement: { pied: 'border-t border-slate-200 bg-white text-muted', lien: 'font-semibold text-primary underline' },
-};
 
 /** Mention permanente — docs/frontend.md §10 */
 export function DemoFooter() {
-  const style = STYLE_PIED[useCharte()];
   return (
-    <footer className={`no-print px-4 py-3 pb-24 text-center text-sm md:pb-3 ${style.pied}`}>
+    <footer className="no-print px-4 py-3 pb-28 text-center text-sm text-muted md:pb-4">
       Démonstration : données fictives · Urgence ou besoin de parler ?{' '}
-      <a href="tel:3018" className={style.lien}>
+      <a href="tel:3018" className="font-bold text-lien underline">
         3018
       </a>
     </footer>
@@ -35,7 +28,7 @@ export function DemoSwitcher() {
   return (
     <button
       onClick={basculer}
-      className="no-print fixed bottom-24 right-4 z-50 flex items-center gap-2 rounded-full bg-slate-800/90 px-3 py-2 text-xs font-medium text-white shadow-lg hover:bg-slate-900 md:bottom-4"
+      className="no-print fixed bottom-24 right-3 z-50 flex items-center gap-2 rounded-full bg-bleu/90 px-3 py-2 text-xs font-bold text-white shadow-fab hover:bg-bleu focus:outline-none focus-visible:ring-[3px] focus-visible:ring-sky-dark md:bottom-4 md:right-4"
     >
       <ArrowLeftRight size={14} aria-hidden />
       Vue démo : {autre === 'parent' ? 'Parent' : 'Établissement'}

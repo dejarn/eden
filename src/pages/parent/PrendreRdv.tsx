@@ -36,7 +36,7 @@ export default function PrendreRdv() {
 
   return (
     <div className="space-y-10">
-      <PageHeader titre="Prendre rendez-vous" sousTitre="Des professionnels pour accompagner votre enfant et votre famille." />
+      <PageHeader surtitre="Rendez-vous" mascotte="dialogue" titre="Prendre rendez-vous" sousTitre="Des professionnels pour accompagner votre enfant et votre famille." />
 
       {recos.length > 0 && (
         <section>
@@ -52,7 +52,7 @@ export default function PrendreRdv() {
                   pro={pro}
                   enfantId={eleve.id}
                   badge={
-                    <Badge className="bg-jaune-light text-encre">
+                    <Badge className="bg-pale text-lien">
                       <Lightbulb size={14} aria-hidden /> Recommandé pour {eleve.prenom}
                     </Badge>
                   }
@@ -114,7 +114,7 @@ function CarteProfessionnel({ pro, enfantId, badge, message }: { pro: Partenaire
         <Pastille icone={Icone} ton="bleu" taille="lg" />
         <div className="min-w-0 flex-1">
           {badge && <div className="mb-1">{badge}</div>}
-          <p className="font-titre text-lg font-semibold text-bleu">{pro.nom}</p>
+          <p className="font-titre text-lg font-bold text-bleu">{pro.nom}</p>
           <p className="text-muted">
             {LIBELLE_TYPE_PARTENAIRE[pro.type]} · {pro.zone}
           </p>
@@ -128,7 +128,7 @@ function CarteProfessionnel({ pro, enfantId, badge, message }: { pro: Partenaire
           {dispo ? (
             <>
               <span className="text-muted">Prochaine disponibilité :</span>{' '}
-              <span className="font-semibold">
+              <span className="font-bold">
                 {format(parseISO(dispo), 'EEEE d MMMM', { locale: fr })} à {heure(dispo)}
               </span>
             </>

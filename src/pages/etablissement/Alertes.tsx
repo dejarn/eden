@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { RisqueBadge, RoleBadge } from '../../components/dossier/badges';
-import { AConstruire, Card, EmptyState, PageHeader } from '../../components/ui';
+import { Card, EmptyState, PageHeader } from '../../components/ui';
 import { useDemo } from '../../store/DemoStore';
 import { getAlertes, getEleve } from '../../store/selectors';
 
@@ -10,7 +10,7 @@ export default function Alertes() {
 
   return (
     <>
-      <PageHeader titre="Alertes de risque" sousTitre="Dossiers dont le niveau de préoccupation est modéré ou élevé" />
+      <PageHeader surtitre="Espace établissement" titre="Alertes de risque" sousTitre="Dossiers dont le niveau de préoccupation est modéré ou élevé" />
       {alertes.length === 0 ? (
         <EmptyState message="Aucune alerte en cours. Bonne nouvelle !" />
       ) : (
@@ -38,9 +38,6 @@ export default function Alertes() {
           })}
         </div>
       )}
-      <div className="mt-6">
-        <AConstruire reference="§7.3 b" items={['Recherche par nom', 'Une carte par élève, classée par urgence (raisons en bref, date du dernier fait)']} />
-      </div>
     </>
   );
 }
