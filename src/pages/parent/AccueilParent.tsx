@@ -1,5 +1,5 @@
 // Tableau de bord parent — docs/frontend.md §7.4 a, style : docs/design.md
-import { CalendarDays, CheckCircle2, History, Lightbulb, MessageSquare, MessageSquarePlus, Users } from 'lucide-react';
+import { CalendarDays, CheckCircle2, History, Lightbulb, MessageSquare, MessageSquarePlus, Sparkles, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CarteEnfant, CarteRdv, TitreSection, dateCourte } from '../../components/parent';
 import { Card, Encart3018, EmptyState, Mascotte, Surtitre, classesBouton } from '../../components/ui';
@@ -13,6 +13,7 @@ const ICONE_EVENEMENT: Record<EvenementParent['type'], typeof CalendarDays> = {
   rdv: CalendarDays,
   action: CheckCircle2,
   recommandation: Lightbulb,
+  confiance: Sparkles,
 };
 
 export default function AccueilParent() {
@@ -77,7 +78,13 @@ export default function AccueilParent() {
                   return (
                     <li key={ev.id}>
                       <Link
-                        to={ev.type === 'recommandation' ? '/parent/rendez-vous/prendre' : `/parent/enfants/${ev.eleveId}`}
+                        to={
+                          ev.type === 'recommandation'
+                            ? '/parent/rendez-vous/prendre'
+                            : ev.type === 'confiance'
+                              ? `/parent/confiance?enfant=${ev.eleveId}`
+                              : `/parent/enfants/${ev.eleveId}`
+                        }
                         className="flex items-center gap-3 rounded-2xl px-4 py-3 hover:bg-fond/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-bleu"
                       >
                         <Icone size={20} className="shrink-0 text-bleu" aria-hidden />

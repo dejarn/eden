@@ -22,6 +22,7 @@ import MesEnfants from './pages/parent/MesEnfants';
 import MesRendezVous from './pages/parent/MesRendezVous';
 import PrendreRdv from './pages/parent/PrendreRdv';
 import Reservation from './pages/parent/Reservation';
+import { ConfianceParent, ModuleConfiancePage } from './pages/parent/Confiance';
 import { ContactsParent, FaireLePoint, ReagirParent, RessourcesParent, SignauxParent } from './pages/parent/Ressources';
 import SignalerFait from './pages/parent/SignalerFait';
 
@@ -78,6 +79,8 @@ export default function App() {
         <Route path="rendez-vous" element={<MesRendezVous />} />
         <Route path="rendez-vous/prendre" element={<PrendreRdv />} />
         <Route path="rendez-vous/prendre/:partenaireId" element={<Reservation />} />
+        <Route path="confiance" element={<ConfianceParent />} />
+        <Route path="confiance/:moduleId" element={<ModuleConfiancePage />} />
         <Route path="ressources" element={<RessourcesParent />} />
         <Route path="ressources/signaux" element={<SignauxParent />} />
         <Route path="ressources/faire-le-point" element={<FaireLePoint />} />

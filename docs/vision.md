@@ -102,7 +102,8 @@ Un scénario unique, avec des personnages fictifs, permet de dérouler toutes le
 6. Il **prépare le rendez-vous** avec la famille : le dossier est généré, il ajoute des points à aborder et invite les participants.
 7. Il ouvre le dossier lié de l'**auteur présumé**, qui a un plan d'action différent (entretiens individuels, responsabilisation).
 8. **Retour côté parent** : le rendez-vous apparaît, ainsi que les actions décidées et une psychologue recommandée par l’établissement. Il prend rendez-vous avec elle en choisissant un créneau.
-9. **Projection** : la situation est clôturée et des **points de contrôle anti-rechute** sont planifiés à J+15, J+30 et J+90.
+9. **Reprendre confiance** : dans l'onglet « Confiance », le parent retrouve le parcours suggéré par l'établissement (« Dire non et m'affirmer ») et fait la première étape avec Léa. Cette progression reste privée à la famille.
+10. **Projection** : la situation est clôturée et des **points de contrôle anti-rechute** sont planifiés à J+15, J+30 et J+90.
 
 ## 8. Les indicateurs de succès (produit réel, hors démo)
 

@@ -14,7 +14,7 @@ npm run build   # tsc --noEmit + vite build : sert de vérification de types (pa
 ## Architecture
 - `src/data/` : seed. Les fonctions `creerX()` génèrent des dates relatives (`ilYA`, `dans`) ; `data/index.ts` assemble le tout et calcule les scores initiaux.
 - `src/domain/` : `types.ts` (modèle), `risque.ts` (score, libellés), `recommandations.ts` (actions selon rôle + niveau).
-- `src/store/DemoStore.tsx` : Context + reducer persisté dans `localStorage` (`paulo-demo-v2` : changer la version si la forme des données change). Toute mutation passe par une action du reducer ; les actions sur les faits et les quiz recalculent les scores.
+- `src/store/DemoStore.tsx` : Context + reducer persisté dans `localStorage` (`paulo-demo-v3` : changer la version si la forme des données change). Toute mutation passe par une action du reducer ; les actions sur les faits et les quiz recalculent les scores.
 - `src/store/selectors.ts` : lecture des données, y compris le filtrage côté parent.
 - `src/pages/{public,etablissement,parent}/` : une page par route ; les routes sont dans `App.tsx`. Les onglets du dossier récupèrent le dossier via `useDossierCourant()`.
 - `src/components/shared/` : quiz, checklist et annuaire, réutilisés par les deux portails.

@@ -18,6 +18,8 @@ export type DemoAction =
   | { type: 'BASCULER_RAPPEL'; id: string }
   | { type: 'PRENDRE_RDV_PRO'; rdv: RdvProfessionnel }
   | { type: 'ANNULER_RDV_PRO'; id: string }
+  | { type: 'VALIDER_ETAPE_MODULE'; eleveId: string; moduleId: string; etapeId: string; date: string }
+  | { type: 'RECOMMENCER_MODULE'; eleveId: string; moduleId: string }
   | { type: 'AJOUTER_NOTE'; note: NoteInterne }
   | { type: 'DEFINIR_ALERTE_MANUELLE'; dossierId: string; alerte: Dossier['alerteManuelle'] }
   | { type: 'AJOUTER_ACTION_PLAN'; action: ActionPlan }
@@ -27,7 +29,8 @@ export type DemoAction =
 // TODO : actions pour les RDV établissement, la création de situation…
 
 // v2 : ajout des RDV pris par les familles et des recommandations
-const CLE_STOCKAGE = 'paulo-demo-v2';
+// v3 : ajout des parcours « Reprendre confiance »
+const CLE_STOCKAGE = 'paulo-demo-v3';
 
 function etatInitial(): DemoState {
   const neuf: DemoState = { ...creerDonneesDemo(), portail: null };
@@ -84,6 +87,22 @@ function reducer(state: DemoState, action: DemoAction): DemoState {
       return {
         ...state,
         rdvPros: state.rdvPros.map((r) => (r.id === action.id ? { ...r, statut: 'annule' as const } : r)),
+      };
+    case 'VALIDER_ETAPE_MODULE': {
+      const { eleveId, moduleId, etapeId, date } = action;
+      const existante = state.progressionsConfiance.find((p) => p.eleveId === eleveId && p.moduleId === moduleId);
+      if (existante?.etapesFaites.includes(etapeId)) return state;
+      return {
+        ...state,
+        progressionsConfiance: existante
+          ? state.progressionsConfiance.map((p) => (p === existante ? { ...p, etapesFaites: [...p.etapesFaites, etapeId], dateMaj: date } : p))
+          : [...state.progressionsConfiance, { id: `prog-${eleveId}-${moduleId}`, eleveId, moduleId, etapesFaites: [etapeId], dateMaj: date }],
+      };
+    }
+    case 'RECOMMENCER_MODULE':
+      return {
+        ...state,
+        progressionsConfiance: state.progressionsConfiance.filter((p) => !(p.eleveId === action.eleveId && p.moduleId === action.moduleId)),
       };
     case 'AJOUTER_NOTE':
       return { ...state, notes: [action.note, ...state.notes] };

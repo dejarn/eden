@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   type LucideIcon,
   Phone,
+  Sparkles,
   Users,
 } from 'lucide-react';
 
@@ -32,6 +33,7 @@ export const navParent: ItemNav[] = [
   { to: '/parent', label: 'Accueil', icon: Home, end: true },
   { to: '/parent/enfants', label: 'Mes enfants', icon: Users },
   { to: '/parent/rendez-vous', label: 'Rendez-vous', icon: CalendarDays },
+  { to: '/parent/confiance', label: 'Confiance', icon: Sparkles },
   { to: '/parent/ressources', label: 'Ressources', icon: BookOpen },
   { to: '/parent/contacts', label: 'Contacts', icon: Phone },
 ];

@@ -234,6 +234,8 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 | `/parent/rendez-vous` | Mes rendez-vous | Parent |
 | `/parent/rendez-vous/prendre` | Prendre rendez-vous : professionnels | Parent |
 | `/parent/rendez-vous/prendre/:partenaireId` | Réservation d'un créneau | Parent |
+| `/parent/confiance` | Reprendre confiance : parcours (`?enfant=` pour choisir l'enfant) | Parent |
+| `/parent/confiance/:moduleId` | Un parcours, étape par étape | Parent |
 | `/parent/ressources` | Ressources (accueil de la rubrique) | Parent |
 | `/parent/ressources/signaux` | Connaître les signaux : checklist et FAQ | Parent |
 | `/parent/ressources/faire-le-point` | Faire le point (quiz, variante parent) | Parent |
@@ -325,7 +327,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 ### 7.4 Portail parents
 
-**Layout** : pensé **pour le mobile aussi**, avec une sidebar sur ordinateur et une barre de navigation en bas sur mobile (style : design.md §7). Cinq entrées : **Accueil · Mes enfants · Rendez-vous · Ressources · Contacts**. Le ton est encore plus chaleureux et pédagogique.
+**Layout** : pensé **pour le mobile aussi**, avec une sidebar sur ordinateur et une barre de navigation en bas sur mobile (style : design.md §7). Six entrées : **Accueil · Mes enfants · Rendez-vous · Confiance · Ressources · Contacts**. Sur mobile, la barre du bas garde Accueil, Mes enfants, le bouton « + » et Rendez-vous ; les autres entrées sont dans « Plus ». Le ton est encore plus chaleureux et pédagogique.
 
 **Démo** : M. Durand a deux enfants au Collège Les Tilleuls. **Léa** (5ᵉ B) a un suivi en cours, **Hugo** (3ᵉ A) n'en a pas.
 
@@ -346,6 +348,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 - **Rendez-vous** de cet enfant : à venir et passés, avec l'établissement (compte rendu s'il a été partagé) ou avec un professionnel.
 - **Faits** : seulement les faits partagés et les signalements de la famille, avec le statut « Pris en compte » ou « En attente de lecture ».
 - **Recommandé par l’établissement** : les professionnels vers lesquels l'établissement oriente la famille, avec un bouton « Prendre rendez-vous ».
+- **Reprendre confiance** : les parcours commencés par l'enfant et leur progression, avec un lien vers l'onglet (7.4 j).
 - Gros bouton **« Signaler un nouveau fait »**.
 - **Enfant sans suivi** (Hugo) : un encart positif « Aucune situation signalée pour Hugo », le bouton « Signaler un fait » et un lien vers « Connaître les signaux ».
 - **Jamais affiché** : notes internes, faits internes, score, autres élèves impliqués.
@@ -390,6 +393,16 @@ Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
 - **Numéros et associations** seulement : les partenaires de type `national`, `association` et `numerique`. Les professionnels sur rendez-vous sont dans 7.4 f.
 - Le 3018 et le 119 sont épinglés en haut. Chaque carte a un bouton « Appeler » (et « Écrire » s'il y a un e-mail).
 
+#### j) Reprendre confiance (`/parent/confiance`)
+Des petits parcours pour aider l'enfant à reprendre confiance en lui, à faire avec son parent. Ils complètent « Ressources » : là où Ressources aide à *comprendre et réagir*, Confiance aide à *se reconstruire*.
+- **Choix de l'enfant** (cartes radio) quand le parent en a plusieurs. Par défaut, l'enfant pour qui l'établissement a suggéré un parcours.
+- **Suggéré par l'établissement** : le parcours recommandé par le référent (`RecommandationModule`), avec son message et un bouton « Commencer » / « Continuer ».
+- **En cours avec <prénom>** : les parcours commencés, avec une barre de progression.
+- **Tous les parcours** : catalogue filtrable par public (**À faire ensemble**, **Pour votre enfant**, **Pour vous**). Chaque carte : thème avec picto, résumé, nombre d'étapes, durée, statut « En cours » ou « Terminé ».
+- Encart **« Cet espace vous appartient »** : la progression reste privée à la famille, l'établissement ne la voit pas.
+- **Lecteur de parcours** (`/parent/confiance/:moduleId`) : étapes en accordéon (à lire ensemble, exercice avec des choix à cocher, défi de la semaine), bouton « C'est fait ! » qui ouvre l'étape suivante, puis un encart de félicitations avec « Recommencer ».
+- Catalogue fixe dans `data/confiance.ts` (6 parcours). Actions du store : `VALIDER_ETAPE_MODULE` et `RECOMMENCER_MODULE`. *(hors démo)* Recommander un parcours depuis le dossier côté établissement, ateliers collectifs avec des partenaires.
+
 ### 7.5 Questionnaire de repérage ⭐ vue de démo (composant partagé)
 - **Variante** selon le répondant (`parent` ou `personnel`). Côté établissement, il s'appelle **« Questionnaire de repérage »** ; côté parent, **« Faire le point »** et se trouve à la suite de la FAQ (7.4 h) : environ 12 à 15 questions, dont la formulation est adaptée (« Votre enfant… » ou « L'élève… »).
 - Exemples de thèmes : changement d'humeur, refus d'aller à l'école, troubles du sommeil, objets abîmés ou perdus, isolement, réaction au téléphone, baisse des résultats, plaintes physiques (maux de ventre…), changement de trajet.
@@ -431,6 +444,7 @@ Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
 - **Catalogue d'actions** : environ 20 actions réparties dans les catégories de la section 5.2.
 - **Partenaires** : environ 10 (2 psychologues, 1 avocat spécialisé en droit des mineurs, 2 associations, 1 médiateur, 1 référent numérique, les numéros nationaux). Les psychologues, le médiateur, l'avocat et le médecin sont réservables (`rdvEnLigne`).
 - **Recommandation** : le collège recommande une psychologue pour Léa.
+- **Parcours « Reprendre confiance »** : Léa a fait 2 étapes sur 3 de « Mettre des mots sur ce que je ressens », et Mme Martin lui suggère « Dire non et m'affirmer ».
 - **RDV avec des professionnels** : 1 passé et 1 annulé, pour remplir les onglets de « Mes rendez-vous ».
 - **FAQ** : environ 8 questions.
 - **Points de contrôle et relances** (modèle `Rappel`) : environ 8, dont 1 en retard et 2 aujourd'hui, pour que l'agenda soit vivant.
@@ -449,7 +463,8 @@ Les dates sont **relatives à la date du jour** (`subDays(new Date(), n)`), pour
 | 6 | Il prépare le rendez-vous | `…/rdv` |
 | 7 | Il consulte le dossier de l'auteur présumé | `/etablissement/dossiers/tom/actions` |
 | 8 | Le parent voit le rendez-vous, les actions et la psychologue recommandée, puis prend rendez-vous | `/parent/enfants/lea` → `/parent/rendez-vous/prendre/…` |
-| 9 | Clôture et anti-rechute | `…/actions` → modale de clôture → `/etablissement/agenda` |
+| 9 | Le parent ouvre le parcours suggéré et le commence avec Léa | `/parent/confiance?enfant=lea` → `/parent/confiance/affirmation?enfant=lea` |
+| 10 | Clôture et anti-rechute | `…/actions` → modale de clôture → `/etablissement/agenda` |
 
 **Astuce de démo** : un sélecteur de portail discret en bas à droite (« Vue démo : Établissement ⇄ Parent ») permet de passer d'un portail à l'autre sans repasser par la connexion.
 

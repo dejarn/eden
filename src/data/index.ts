@@ -1,6 +1,7 @@
 import { calculerRisque } from '../domain/risque';
 import type { DemoData } from '../domain/types';
 import { creerActions } from './actions';
+import { creerProgressions, creerRecommandationsModules } from './confiance';
 import { etablissements } from './etablissements';
 import { creerEleves } from './eleves';
 import { creerFaits, creerNotes } from './faits';
@@ -32,5 +33,7 @@ export function creerDonneesDemo(): DemoData {
     quizReponses,
     rdvPros: creerRdvPros(),
     recommandations: creerRecommandations(),
+    progressionsConfiance: creerProgressions(),
+    recommandationsModules: creerRecommandationsModules(),
   };
 }

@@ -53,6 +53,19 @@ export const getRecommandationsParent = (s: DemoState, parentId: string) => {
   });
 };
 
+/** Parcours « Reprendre confiance » recommandés par l’établissement pour les enfants du parent. */
+export const getRecommandationsModulesParent = (s: DemoState, parentId: string) => {
+  const enfants = getEnfantsParent(s, parentId).map((e) => e.id);
+  return s.recommandationsModules.filter((r) => {
+    const d = getDossier(s, r.dossierId);
+    return d && enfants.includes(d.eleveId);
+  });
+};
+
+/** Progressions de l’enfant dans les parcours (uniquement pour les enfants du parent). */
+export const getProgressionsConfianceParent = (s: DemoState, parentId: string, eleveId: string) =>
+  getEnfantsParent(s, parentId).some((e) => e.id === eleveId) ? s.progressionsConfiance.filter((p) => p.eleveId === eleveId) : [];
+
 /** Un rendez-vous tel que le voit la famille : établissement ou professionnel. */
 export interface RdvParent {
   id: string;
@@ -107,7 +120,7 @@ export interface EvenementParent {
   id: string;
   date: string;
   eleveId: string;
-  type: 'fait' | 'signalement' | 'rdv' | 'action' | 'recommandation';
+  type: 'fait' | 'signalement' | 'rdv' | 'action' | 'recommandation' | 'confiance';
   texte: string;
 }
 
@@ -134,6 +147,10 @@ export const getEvenementsRecentsParent = (s: DemoState, parentId: string, nombr
   for (const r of getRecommandationsParent(s, parentId)) {
     const d = getDossier(s, r.dossierId)!;
     evts.push({ id: r.id, date: r.date, eleveId: d.eleveId, type: 'recommandation', texte: 'L’établissement vous recommande un professionnel' });
+  }
+  for (const r of getRecommandationsModulesParent(s, parentId)) {
+    const d = getDossier(s, r.dossierId)!;
+    evts.push({ id: r.id, date: r.date, eleveId: d.eleveId, type: 'confiance', texte: 'L’établissement vous suggère un parcours « Reprendre confiance »' });
   }
   const maintenant = new Date().toISOString();
   return evts

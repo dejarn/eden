@@ -194,6 +194,48 @@ export interface SignalChecklist {
   exemple?: string;
 }
 
+// ---------- Parcours « Reprendre confiance » (portail parents, §7.4 j) ----------
+
+export interface EtapeModule {
+  id: string;
+  titre: string;
+  format: 'lire' | 'exercice' | 'defi';
+  dureeMin: number;
+  texte: string[];
+  /** Liste à puces sous le texte. */
+  points?: string[];
+  /** Choix à cocher pendant l'exercice (non enregistrés). */
+  choix?: { consigne: string; options: string[] };
+}
+
+export interface ModuleConfiance {
+  id: string;
+  titre: string;
+  theme: 'emotions' | 'affirmation' | 'liens' | 'numerique' | 'reussites' | 'parent';
+  public: 'ensemble' | 'enfant' | 'parent';
+  resume: string;
+  etapes: EtapeModule[];
+}
+
+/** Progression d'un enfant dans un parcours. Privée à la famille : jamais lue côté établissement. */
+export interface ProgressionModule {
+  id: string;
+  eleveId: string;
+  moduleId: string;
+  etapesFaites: string[];
+  dateMaj: string;
+}
+
+/** L'établissement suggère un parcours à la famille. */
+export interface RecommandationModule {
+  id: string;
+  dossierId: string;
+  moduleId: string;
+  date: string;
+  par: string;
+  message?: string;
+}
+
 /** Données modifiables pendant la démo (persistées dans localStorage). */
 export interface DemoData {
   etablissements: Etablissement[];
@@ -208,4 +250,6 @@ export interface DemoData {
   quizReponses: QuizReponse[];
   rdvPros: RdvProfessionnel[];
   recommandations: Recommandation[];
+  progressionsConfiance: ProgressionModule[];
+  recommandationsModules: RecommandationModule[];
 }

@@ -2,10 +2,11 @@
 // Règle : jamais de notes internes, de faits internes, de score ni d'autres élèves.
 // Écran sensible : charte Paulo sobre, sans formes décoratives ni animation (design.md §1).
 import { format, parseISO } from 'date-fns';
-import { CalendarDays, CheckCircle2, Clock, HeartHandshake, Lightbulb, ListChecks, MessageSquarePlus, MessagesSquare, Search } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock, HeartHandshake, Lightbulb, ListChecks, MessageSquarePlus, MessagesSquare, Search, Sparkles } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { BadgeTarif, CarteRdv, ICONE_PARTENAIRE, TitreSection } from '../../components/parent';
 import { Badge, Card, Encart, EmptyState, PageHeader, Pastille, classesBouton } from '../../components/ui';
+import { getModuleConfiance } from '../../data/confiance';
 import { parentConnecteId, utilisateurEtablissement } from '../../data/etablissements';
 import { LIBELLE_TYPE_PARTENAIRE, getPartenaire } from '../../data/partenaires';
 import { libelleParent } from '../../domain/risque';
@@ -17,6 +18,7 @@ import {
   getEleve,
   getEnfantsParent,
   getFaitsVisiblesParent,
+  getProgressionsConfianceParent,
   getRdvParent,
   getRecommandationsParent,
 } from '../../store/selectors';
@@ -68,6 +70,8 @@ export default function FicheEnfant() {
           </Link>
         </Encart>
       )}
+
+      <ParcoursConfiance eleveId={eleve.id} prenom={eleve.prenom} />
 
       <section>
         <TitreSection icone={CalendarDays}>Rendez-vous</TitreSection>
@@ -218,5 +222,39 @@ function SuiviEnCours({ dossierId }: { dossierId: string }) {
         </section>
       </div>
     </>
+  );
+}
+
+/** Raccourci vers l'onglet « Confiance » (§7.4 j) : parcours commencés de l'enfant. */
+function ParcoursConfiance({ eleveId, prenom }: { eleveId: string; prenom: string }) {
+  const { state } = useDemo();
+  const progressions = getProgressionsConfianceParent(state, parentConnecteId, eleveId);
+  return (
+    <section>
+      <TitreSection icone={Sparkles}>Reprendre confiance</TitreSection>
+      <Card className="flex flex-wrap items-center gap-4">
+        <div className="min-w-0 flex-1">
+          {progressions.length === 0 ? (
+            <p>Des petits parcours à faire avec {prenom} pour prendre soin de sa confiance en soi.</p>
+          ) : (
+            <ul className="space-y-1">
+              {progressions.map((p) => {
+                const m = getModuleConfiance(p.moduleId);
+                if (!m) return null;
+                return (
+                  <li key={p.id}>
+                    <span className="font-medium">{m.titre}</span>
+                    <span className="text-muted"> · {p.etapesFaites.length >= m.etapes.length ? 'terminé' : `${p.etapesFaites.length} / ${m.etapes.length} étapes`}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <Link to={`/parent/confiance?enfant=${eleveId}`} className={classesBouton('paulo', 'secondary')}>
+          <Sparkles size={20} aria-hidden /> {progressions.length === 0 ? 'Découvrir les parcours' : 'Voir les parcours'}
+        </Link>
+      </Card>
+    </section>
   );
 }
