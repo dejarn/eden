@@ -1,8 +1,8 @@
 // Journal ⭐ vue de démo — docs/frontend.md §7.3 e
 // Frise des faits, rendez-vous et actions ; faits « À valider » en tête ; ajout d'un fait ; notes internes.
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { format, parseISO, subDays } from 'date-fns';
-import { CalendarDays, ClipboardCheck, Lock, MessageSquareWarning, Paperclip } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, Lock, MessageSquareWarning, Paperclip, Plus } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { VisibiliteTag } from '../../../components/dossier/badges';
 import { Badge, Button, Card, EmptyState } from '../../../components/ui';
@@ -42,10 +42,11 @@ export default function Journal() {
   const { dossier, eleve, notifier } = useDossierCourant();
   const { state, dispatch } = useDemo();
   const [filtres, setFiltres] = useState<Filtres>(FILTRES_VIDES);
-  // Le formulaire s'ouvre via ?ajouter=1 (bouton « Ajouter un fait » de l'en-tête du dossier)
+  // ?ajouter=1 ouvre le formulaire d'ajout de fait ; ?note=1 amène au champ de note interne (lien « Ajouter une note » de la synthèse)
   const [params, setParams] = useSearchParams();
   const formulaireOuvert = params.get('ajouter') === '1';
   const setFormulaireOuvert = (ouvert: boolean) => setParams(ouvert ? { ajouter: '1' } : {}, { replace: true });
+  const allerALaNote = params.get('note') === '1';
 
   const faits = getFaitsDossier(state, dossier.id);
   const aValider = faits.filter((f) => f.statut === 'a_valider');
@@ -79,7 +80,13 @@ export default function Journal() {
 
   return (
     <div className="space-y-8">
-      <h2 className="font-titre text-xl font-bold md:text-2xl">Journal de {eleve.prenom}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-titre text-xl font-bold md:text-2xl">Journal de {eleve.prenom}</h2>
+        {/* Secondaire tant qu'il reste des signalements : l'action principale est alors « Valider » */}
+        <Button variant={aValider.length ? 'secondary' : 'primary'} onClick={() => setFormulaireOuvert(true)}>
+          <Plus size={18} aria-hidden /> Ajouter un fait
+        </Button>
+      </div>
 
       {/* Faits signalés par la famille, à valider */}
       {aValider.length > 0 && (
@@ -153,7 +160,7 @@ export default function Journal() {
         </ol>
       )}
 
-      <NotesInternes dossierId={dossier.id} notes={notes} />
+      <NotesInternes dossierId={dossier.id} notes={notes} focus={allerALaNote} onFocused={() => setParams({}, { replace: true })} />
 
       <Tiroir ouvert={formulaireOuvert} titre={`Ajouter un fait : ${eleve.prenom}`} onClose={() => setFormulaireOuvert(false)}>
         <FormulaireFait
@@ -211,9 +218,26 @@ function FaitCard({ fait, miseEnAvant, children }: { fait: Fait; miseEnAvant?: b
   );
 }
 
-function NotesInternes({ dossierId, notes }: { dossierId: string; notes: { id: string; date: string; auteur: string; texte: string }[] }) {
+function NotesInternes({
+  dossierId,
+  notes,
+  focus,
+  onFocused,
+}: {
+  dossierId: string;
+  notes: { id: string; date: string; auteur: string; texte: string }[];
+  focus?: boolean;
+  onFocused?: () => void;
+}) {
   const { dispatch } = useDemo();
   const [texte, setTexte] = useState('');
+  const champ = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!focus || !champ.current) return;
+    champ.current.scrollIntoView({ block: 'center' });
+    champ.current.focus({ preventScroll: true });
+    onFocused?.();
+  }, [focus]);
   const ajouter = (e: FormEvent) => {
     e.preventDefault();
     if (!texte.trim()) return;
@@ -239,7 +263,7 @@ function NotesInternes({ dossierId, notes }: { dossierId: string; notes: { id: s
       <form onSubmit={ajouter} className="mt-3 flex flex-wrap items-end gap-2">
         <label className="min-w-0 flex-1">
           <span className="sr-only">Nouvelle note interne</span>
-          <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={2} placeholder="Ajouter une note interne…" className={CHAMP_ETAB} />
+          <textarea ref={champ} value={texte} onChange={(e) => setTexte(e.target.value)} rows={2} placeholder="Ajouter une note interne…" className={CHAMP_ETAB} />
         </label>
         <Button type="submit" variant="outline" disabled={!texte.trim()}>
           Ajouter la note

@@ -44,8 +44,12 @@ export default function FicheEnfant() {
   const aVenir = rdvs.filter((r) => r.date >= maintenant);
   const passes = rdvs.filter((r) => r.date < maintenant).reverse();
 
+  // Une seule action principale : la prise de rendez-vous recommandée si elle existe, sinon le signalement
+  const rdvRecommande =
+    !!dossier &&
+    getRecommandationsParent(state, parentConnecteId).some((r) => r.dossierId === dossier.id && getPartenaire(r.partenaireId)?.rdvEnLigne);
   const boutonSignaler = (
-    <Link to={`/parent/enfants/${id}/signaler`} className={classesBouton('paulo', 'primary')}>
+    <Link to={`/parent/enfants/${id}/signaler`} className={classesBouton('paulo', rdvRecommande ? 'secondary' : 'primary')}>
       <MessageSquarePlus size={20} aria-hidden /> Signaler un nouveau fait
     </Link>
   );

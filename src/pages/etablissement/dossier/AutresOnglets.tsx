@@ -5,7 +5,7 @@ import { fr } from 'date-fns/locale';
 import { Eye, Lock, Mail, Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { RisqueBadge, VisibiliteTag } from '../../../components/dossier/badges';
-import { Badge, Button, Card, CARTE_NAVY, CARTE_PALE, CarteChiffre, classesBouton, EmptyState, TAG, useCharte } from '../../../components/ui';
+import { Badge, Button, Card, CARTE_NAVY, CARTE_PALE, CarteChiffre, EmptyState, TAG } from '../../../components/ui';
 import { CHAMP_ETAB } from '../../../components/ui/Overlay';
 import { utilisateurEtablissement } from '../../../data/etablissements';
 import { LIBELLE_NATURE, LIBELLE_STATUT_ACTION } from '../../../domain/libelles';
@@ -30,7 +30,6 @@ interface EtapeChrono {
 export function Synthese() {
   const { dossier, eleve } = useDossierCourant();
   const { state } = useDemo();
-  const charte = useCharte();
   const tousFaits = getFaitsDossier(state, dossier.id);
   const aValider = tousFaits.filter((f) => f.statut === 'a_valider').length;
   const actionsDossier = state.actions.filter((a) => a.dossierId === dossier.id);
@@ -58,22 +57,24 @@ export function Synthese() {
     rdvs: rdvs.filter((r) => r.partageFamille).length,
   };
 
-  const kpis = [
+  // Les tuiles mènent à l'onglet correspondant (même principe que le tableau de bord)
+  const kpis: { libelle: string; valeur: string | number; detail?: string; to?: string }[] = [
     { libelle: 'Ouvert le', valeur: situation ? format(parseISO(situation.dateOuverture), 'd MMM', { locale: fr }) : '-', detail: situation?.titre },
-    { libelle: 'Faits consignés', valeur: tousFaits.length, detail: aValider ? `dont ${aValider} à valider` : 'tous validés' },
+    { libelle: 'Faits consignés', valeur: tousFaits.length, detail: aValider ? `dont ${aValider} à valider` : 'tous validés', to: 'journal' },
     {
       libelle: 'Prochain rendez-vous',
       valeur: prochainRdv ? format(parseISO(prochainRdv.date), 'd MMM', { locale: fr }) : '-',
       detail: prochainRdv ? format(parseISO(prochainRdv.date), "EEEE 'à' HH'h'mm", { locale: fr }) : 'À planifier',
+      to: 'rdv',
     },
-    { libelle: 'Actions en cours', valeur: actions.length, detail: `${actionsDossier.filter((a) => a.statut === 'faite').length} terminée(s)` },
+    { libelle: 'Actions en cours', valeur: actions.length, detail: `${actionsDossier.filter((a) => a.statut === 'faite').length} terminée(s)`, to: 'actions' },
   ];
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {kpis.map((k, i) => (
-          <CarteChiffre key={k.libelle} libelle={k.libelle} valeur={k.valeur} detail={k.detail} rang={i} />
+          <CarteChiffre key={k.libelle} libelle={k.libelle} valeur={k.valeur} detail={k.detail} rang={i} to={k.to} />
         ))}
       </div>
 
@@ -176,7 +177,7 @@ export function Synthese() {
               ))}
             </ul>
           )}
-          <Link to="journal" className="mt-4 inline-block font-bold text-lien underline">
+          <Link to="journal?note=1" className="mt-4 inline-block font-bold text-lien underline">
             Ajouter une note
           </Link>
         </Card>
@@ -203,11 +204,6 @@ export function Synthese() {
               </li>
             ))}
           </ul>
-          <div className="mt-auto pt-1">
-            <Link to="rdv" className={classesBouton(charte, 'primary')}>
-              Préparer le rendez-vous
-            </Link>
-          </div>
         </section>
       </div>
     </div>
