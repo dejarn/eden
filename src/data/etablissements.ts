@@ -11,7 +11,7 @@ export const utilisateurEtablissement: Utilisateur = {
   civilite: 'Mme',
   prenom: 'Claire',
   nom: 'Martin',
-  fonction: 'CPE, référente pHARe',
+  fonction: 'CPE, référente harcèlement',
 };
 
 /** Parents de la démo. */

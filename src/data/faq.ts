@@ -36,7 +36,7 @@ export const faqSignaux: QuestionFaq[] = [
     id: 'faq6',
     question: 'Dois-je contacter l’autre enfant ou ses parents ?',
     reponse:
-      'Il vaut mieux éviter : une confrontation directe peut aggraver la situation pour votre enfant. Passez par l’établissement, qui dispose d’un protocole (pHARe) et d’une équipe formée pour intervenir.',
+      'Il vaut mieux éviter : une confrontation directe peut aggraver la situation pour votre enfant. Passez par l’établissement, qui dispose d’un référent harcèlement et d’une équipe formée pour intervenir.',
   },
   {
     id: 'faq7',

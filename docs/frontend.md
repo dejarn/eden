@@ -33,7 +33,7 @@ src/
 │   ├── faits.ts
 │   ├── rendezvous.ts
 │   ├── rappels.ts
-│   ├── actions.ts             # Catalogue d'actions pHARe + actions affectées
+│   ├── actions.ts             # Catalogue d'actions + actions affectées
 │   ├── partenaires.ts
 │   ├── rendezvousPro.ts       # RDV pris par les familles + recommandations
 │   ├── faq.ts                 # FAQ « Connaître les signaux »
@@ -153,7 +153,7 @@ interface ActionPlan {
   responsable; echeance; partageFamille: boolean;
 }
 
-interface ActionCatalogue {       // référentiel pHARe
+interface ActionCatalogue {       // référentiel d'actions
   id; libelle; description;
   roles: Role[]; niveauMin: NiveauRisque;
   categorie: 'securite' | 'entretien' | 'mpp' | 'famille' | 'classe' | 'partenaire' | 'rechute';
@@ -224,7 +224,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 | `/etablissement/dossiers/:id/rdv` | Rendez-vous de l'élève et préparation | Établissement |
 | `/etablissement/agenda` | Agenda : rendez-vous, points de contrôle et relances | Établissement |
 | `/etablissement/questionnaire` | Questionnaire de repérage (choix de l'élève) | Établissement |
-| `/etablissement/ressources` | Checklist et protocole pHARe | Établissement |
+| `/etablissement/ressources` | Checklist et grandes étapes de traitement | Établissement |
 | `/etablissement/annuaire` | Annuaire des partenaires | Établissement |
 | `/parent` | Accueil | Parent |
 | `/parent/enfants` | Mes enfants | Parent |
@@ -292,7 +292,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 #### f) Actions (`…/actions`) ⭐ vue de démo
 - **Synthèse de l'alerte** : niveau, score sur une jauge, **liste des raisons pondérées** (section 5.1), date de déclenchement, bouton « Lever / modifier l'alerte manuellement » (modale avec un motif obligatoire).
-- **Actions recommandées** selon le niveau de préoccupation et le rôle : cartes groupées par catégorie, avec un libellé, une courte description pHARe et un bouton **« Ajouter au plan d'action »**. Exemples :
+- **Actions recommandées** selon le niveau de préoccupation et le rôle : cartes groupées par catégorie, avec un libellé, une courte description et un bouton **« Ajouter au plan d'action »**. Exemples :
   - *Élève ciblé* : mise en sécurité (adulte référent, lieux surveillés) · entretien de soutien · information de la famille sous 48 h · orientation vers un psychologue · point de contrôle J+15.
   - *Auteur présumé* : entretiens selon la méthode de la préoccupation partagée · entretien avec la famille · travail de responsabilisation · suivi du comportement · point de contrôle J+15.
   - *Classe* : séance de sensibilisation · rappel des règles numériques.
@@ -315,7 +315,7 @@ On ne montre pas de score chiffré à la famille. On affiche plutôt « Situatio
 
 #### j) Ressources (`/etablissement/ressources`)
 - **Signes chez un élève ciblé** et **signes chez un auteur présumé** (checklist 7.6, libellés professionnels).
-- **Protocole pHARe** : les grandes étapes de traitement d'une situation (repères simplifiés).
+- **Traiter une situation** : les grandes étapes de traitement d'une situation (repères simplifiés).
 
 #### k) Annuaire (`/etablissement/annuaire`) — voir 7.7
 - **Numéros d'urgence** épinglés en haut (3018, 119, 17).
@@ -418,7 +418,7 @@ Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
 À créer dans `src/data/`. **Tous les noms sont fictifs.**
 
 - **Établissement** : Collège Les Tilleuls (ville fictive), académie fictive.
-- **Utilisateur établissement** : Mme Claire Martin, CPE et référente pHARe.
+- **Utilisateur établissement** : Mme Claire Martin, CPE et référente harcèlement.
 - **Parents** : M. Paul Durand (père de Léa et d'Hugo) et Mme Sophie Bernard (mère de Tom).
 - **Hugo Durand** (3ᵉ A) : aucune situation, pour montrer l'état « tout va bien » côté parent.
 - **Situation 1 : « Groupe de classe 5ᵉ B »**, ouverte, niveau élevé.

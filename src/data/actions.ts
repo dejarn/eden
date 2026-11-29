@@ -1,7 +1,7 @@
 import type { ActionCatalogue, ActionPlan } from '../domain/types';
 import { dans, ilYA } from './dates';
 
-// Référentiel d'actions inspiré du protocole pHARe.
+// Référentiel d'actions proposées selon le rôle et le niveau de préoccupation.
 export const actionsCatalogue: ActionCatalogue[] = [
   { id: 'a-securite', libelle: 'Mettre en sécurité l’élève', description: 'Désigner un adulte référent et renforcer la surveillance des lieux à risque.', roles: ['cible'], niveauMin: 'modere', categorie: 'securite' },
   { id: 'a-soutien', libelle: 'Entretien de soutien', description: 'Recueillir la parole de l’élève dans un cadre bienveillant.', roles: ['cible', 'temoin'], niveauMin: 'faible', categorie: 'entretien' },
@@ -19,7 +19,7 @@ export const actionsCatalogue: ActionCatalogue[] = [
   { id: 'a-reparation', libelle: 'Mesure de réparation', description: 'Mesure éducative proportionnée, décidée avec l’élève et sa famille.', roles: ['auteur_presume'], niveauMin: 'eleve', categorie: 'entretien' },
   { id: 'a-entretien-famille', libelle: 'Entretien avec la famille de l’élève', description: 'Expliquer la situation sans accuser et associer la famille au changement de comportement.', roles: ['auteur_presume'], niveauMin: 'modere', categorie: 'famille' },
   { id: 'a-numerique', libelle: 'Rappel des règles d’usage du numérique', description: 'Séance sur les réseaux sociaux, le droit à l’image et le cyberharcèlement.', roles: ['cible', 'auteur_presume', 'temoin'], niveauMin: 'modere', categorie: 'classe' },
-  { id: 'a-ambassadeurs', libelle: 'Mobiliser les élèves ambassadeurs', description: 'Les élèves formés dans le cadre de pHARe veillent sur les moments de pause.', roles: ['cible', 'temoin'], niveauMin: 'faible', categorie: 'classe' },
+  { id: 'a-ambassadeurs', libelle: 'Mobiliser les élèves ambassadeurs', description: 'Les élèves ambassadeurs formés par l’établissement veillent sur les moments de pause.', roles: ['cible', 'temoin'], niveauMin: 'faible', categorie: 'classe' },
   { id: 'a-contenus', libelle: 'Faire retirer les contenus en ligne', description: 'Aider la famille à signaler les contenus, avec l’appui du 3018.', roles: ['cible'], niveauMin: 'modere', categorie: 'partenaire' },
   { id: 'a-social', libelle: 'Solliciter le service social scolaire', description: 'Évaluer la situation familiale et proposer un accompagnement.', roles: ['cible', 'auteur_presume'], niveauMin: 'eleve', categorie: 'partenaire' },
   { id: 'a-j15', libelle: 'Point de contrôle à J+15', description: 'Vérifier que la situation ne se reproduit pas.', roles: ['cible', 'auteur_presume'], niveauMin: 'faible', categorie: 'rechute' },

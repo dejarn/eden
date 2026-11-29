@@ -17,11 +17,11 @@ Quand une situation de harcèlement apparaît dans un établissement, les inform
 
 ## 2. La proposition de valeur
 
-La plateforme est un **outil commun à tous les établissements**. Elle permet à l'équipe éducative et aux familles de **repérer tôt, documenter rigoureusement et suivre dans la durée** chaque situation de harcèlement, en s'appuyant sur le protocole national **pHARe**.
+La plateforme est un **outil commun à tous les établissements**. Elle permet à l'équipe éducative et aux familles de **repérer tôt, documenter rigoureusement et suivre dans la durée** chaque situation de harcèlement.
 
 | Pour… | La plateforme apporte… |
 |---|---|
-| L'équipe de l'établissement | Un journal de faits daté et centralisé, des alertes de risque, des actions guidées par le protocole pHARe, un agenda des rendez-vous et des points de contrôle |
+| L'équipe de l'établissement | Un journal de faits daté et centralisé, des alertes de risque, des actions recommandées selon le rôle et le niveau de préoccupation, un agenda des rendez-vous et des points de contrôle |
 | Les parents | Des repères pour reconnaître les signaux, un canal pour signaler des faits, de la visibilité sur les rendez-vous et les actions décidées, des contacts d'experts |
 | L'élève (indirectement) | Une prise en charge plus rapide et plus cohérente, et un suivi qui continue après la crise |
 
@@ -31,7 +31,7 @@ La plateforme a deux portails d'accès distincts, sur un même site.
 
 ### 3.1 Portail établissement — « Équipe éducative »
 
-- **Un seul profil** dans la maquette : un membre du personnel habilité (en pratique, un membre de l'**équipe ressource pHARe** : CPE, direction, infirmier ou infirmière, professeur formé…).
+- **Un seul profil** dans la maquette : un membre du personnel habilité (en pratique, un membre de l'**équipe chargée du harcèlement** : CPE, direction, infirmier ou infirmière, professeur formé…).
 - Il voit l'ensemble des dossiers de **son** établissement.
 - Il crée les dossiers, alimente le journal, prépare et planifie les rendez-vous, lève et traite les alertes, choisit les actions et planifie les points de contrôle.
 
@@ -51,14 +51,14 @@ La plateforme a deux portails d'accès distincts, sur un même site.
 3. **Les faits avant les jugements** : le journal consigne des faits datés, sourcés et décrits objectivement. Les interprétations vont dans des notes séparées.
 4. **Confidentialité par défaut** : tout élément est interne tant que l'équipe ne l'a pas explicitement partagé avec la famille.
 5. **Suivi dans la durée** : la clôture d'une situation déclenche automatiquement des points de contrôle anti-rechute.
-6. **Alignement institutionnel** : le vocabulaire, les étapes et les ressources suivent le programme pHARe et les dispositifs nationaux (le 3018, numéro national contre le harcèlement et le cyberharcèlement).
+6. **Alignement institutionnel** : le vocabulaire suit celui de l'Éducation nationale (référent harcèlement, élève ciblé, auteur présumé) et les ressources renvoient aux dispositifs nationaux (le 3018, numéro national contre le harcèlement et le cyberharcèlement).
 
 ## 5. Le périmètre fonctionnel cible
 
 ### 5.1 Contenus informatifs
 - **Checklist des signaux de harcèlement**, pour les parents et le personnel : signaux physiques, scolaires, comportementaux, sociaux et numériques. Elle distingue les signaux côté élève ciblé et les signaux côté auteur.
 - **Questionnaire de repérage** (« Faire le point » côté parents), rempli par un parent ou par un membre du personnel à propos d'un élève. Il produit un **niveau de préoccupation** (faible, modéré, élevé) et des recommandations.
-- Fiches ressources : le protocole pHARe, les numéros utiles, « Que faire si… ».
+- Fiches ressources : les grandes étapes de traitement d'une situation, les numéros utiles, « Que faire si… ».
 
 ### 5.2 Suivi d'un élève
 - **Dossier élève** avec un rôle dans la situation (élève ciblé, auteur présumé, témoin). Une **situation** relie les dossiers concernés.
@@ -116,7 +116,7 @@ Un scénario unique, avec des personnages fictifs, permet de dérouler toutes le
 
 - **Données sensibles de mineurs** : RGPD, minimisation des données, durée de conservation, analyse d'impact (AIPD), hébergement conforme.
 - **Pas de décision automatique** : le score de risque est une **aide** à la décision, jamais une décision. Il doit toujours être expliqué.
-- **Lien avec les outils existants** (ENT, Pronote, outils pHARe) : il faudra étudier l'interopérabilité.
+- **Lien avec les outils existants** (ENT, Pronote, outils académiques) : il faudra étudier l'interopérabilité.
 - **Gouvernance multi-établissements** : création des établissements, habilitation des personnels, rattachement des parents.
 - **Données de la démo** : uniquement des noms et des établissements **fictifs**.
 

@@ -69,7 +69,7 @@ export default function Actions() {
       <section>
         <h2 className="font-titre text-xl font-bold md:text-2xl">Actions recommandées</h2>
         <p className="mb-4 text-sm text-muted">
-          Selon le rôle ({dossier.role === 'cible' ? 'élève ciblé' : dossier.role === 'auteur_presume' ? 'auteur présumé' : 'témoin'}) et le niveau de préoccupation, d’après le protocole pHARe.
+          Selon le rôle ({dossier.role === 'cible' ? 'élève ciblé' : dossier.role === 'auteur_presume' ? 'auteur présumé' : 'témoin'}) et le niveau de préoccupation.
         </p>
         <div className="space-y-6">
           {parCategorie.map(({ categorie, actions }) => (

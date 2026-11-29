@@ -78,7 +78,7 @@ export function ReagirParent() {
   const etapes = [
     ['Écoutez sans juger', 'Remerciez votre enfant de vous en parler. Croyez-le, et dites-lui qu’il n’y est pour rien.'],
     ['Notez ce qui se passe', 'Dates, lieux, personnes, captures d’écran des messages : ces éléments aideront l’établissement.'],
-    ['Contactez l’établissement', 'Le référent harcèlement ou le CPE peut agir dans le cadre du protocole pHARe. Vous pouvez aussi signaler un fait depuis Paulo.'],
+    ['Contactez l’établissement', 'Le référent harcèlement ou le CPE peut agir et coordonner l’équipe. Vous pouvez aussi signaler un fait depuis Paulo.'],
     ['Ne confrontez pas l’autre famille', 'Une confrontation directe risque d’aggraver la situation pour votre enfant. Laissez l’établissement intervenir.'],
     ['Faites-vous aider', 'Le 3018 conseille les familles gratuitement. Un psychologue peut aussi accompagner votre enfant.'],
   ];

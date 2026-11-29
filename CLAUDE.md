@@ -21,7 +21,7 @@ npm run build   # tsc --noEmit + vite build : sert de vérification de types (pa
 
 ## Règles à respecter
 - **Portail parents** : ne lire les données que via les sélecteurs `get*VisiblesParent`. Jamais de `NoteInterne`, de fait `interne`, de score chiffré (utiliser `libelleParent()`) ni d'information sur les autres élèves de la situation.
-- **Vocabulaire de l'interface** : « élève ciblé », « auteur présumé », « situation ». Jamais « victime » ni « harceleur ». Référence au protocole pHARe et au 3018.
+- **Vocabulaire de l'interface** : « élève ciblé », « auteur présumé », « situation ». Jamais « victime » ni « harceleur ». Le vocabulaire suit celui de l'Éducation nationale (référent harcèlement, élève ciblé…), mais le projet n'applique pas le programme pHARe : ne pas le citer dans l'interface ni dans les docs. Numéro de référence : le 3018.
 - **Démo** : l'id d'un dossier est égal à l'id de l'élève (`lea`, `tom`…). Les routes en dépendent.
 - **Tailwind** : pas de classes construites dynamiquement (`bg-${x}`), utiliser des tables de classes complètes (voir `STYLES_BOUTON` ou `TAG` dans `components/ui/index.tsx`). Les fonds dégradés sont des classes CSS (`fond-hero`, `fond-sidebar`…) dans `index.css`.
 - Un niveau de risque s'affiche toujours avec un libellé et une icône (`RisqueBadge`), jamais avec la couleur seule.

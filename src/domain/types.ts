@@ -131,7 +131,7 @@ export interface Rappel {
 
 export type CategorieAction = 'securite' | 'entretien' | 'mpp' | 'famille' | 'classe' | 'partenaire' | 'rechute';
 
-/** Référentiel d'actions (inspiré du protocole pHARe). */
+/** Référentiel d'actions proposées selon le rôle et le niveau de préoccupation. */
 export interface ActionCatalogue {
   id: string;
   libelle: string;
