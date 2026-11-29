@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router-dom';
 import { RisqueBadge, RoleBadge } from '../../../components/dossier/badges';
-import { EmptyState, Surtitre } from '../../../components/ui';
+import { ArrowLeft, CalendarDays, Plus } from 'lucide-react';
+import { classesBouton, EmptyState, FOCUS_VISIBLE, Surtitre, useCharte } from '../../../components/ui';
 import { Toast } from '../../../components/ui/Overlay';
 import { NIVEAU_COURT } from '../../../domain/libelles';
 import type { Dossier, Eleve } from '../../../domain/types';
@@ -29,6 +30,7 @@ export const useDossierCourant = () => useOutletContext<DossierContexte>();
 export default function DossierLayout() {
   const { id = '' } = useParams();
   const { state } = useDemo();
+  const charte = useCharte();
   const dossier = getDossier(state, id);
   const eleve = dossier && getEleve(state, dossier.eleveId);
   const [toast, setToast] = useState<string | null>(null);
@@ -53,13 +55,28 @@ export default function DossierLayout() {
   return (
     <>
       <div className="no-print mb-5">
-        <Surtitre className="mb-1.5">Dossier · {eleve.classe}</Surtitre>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-titre text-[28px] font-bold leading-[1.15] md:text-[34px]">
-            {eleve.prenom} {eleve.nom}
-          </h1>
-          <RoleBadge role={dossier.role} />
-          <RisqueBadge niveau={dossier.niveauRisque} />
+        <Link to="/etablissement" className={`mb-2.5 inline-flex items-center gap-1.5 rounded font-bold text-lien hover:underline ${FOCUS_VISIBLE}`}>
+          <ArrowLeft size={16} aria-hidden /> Tous les dossiers
+        </Link>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <Surtitre className="mb-1.5">Dossier · {eleve.classe}</Surtitre>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-titre text-[28px] font-bold leading-[1.15] md:text-[34px]">
+                {eleve.prenom} {eleve.nom}
+              </h1>
+              <RoleBadge role={dossier.role} />
+              <RisqueBadge niveau={dossier.niveauRisque} />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link to="journal?ajouter=1" className={classesBouton(charte, 'primary')}>
+              <Plus size={18} aria-hidden /> Ajouter un fait
+            </Link>
+            <Link to="rdv" className={classesBouton(charte, 'secondary')}>
+              <CalendarDays size={18} aria-hidden /> Préparer le rendez-vous
+            </Link>
+          </div>
         </div>
         {lies.length > 0 && (
           <p className="mt-1 text-sm text-muted">

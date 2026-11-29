@@ -2,7 +2,8 @@
 // Frise des faits, rendez-vous et actions ; faits « À valider » en tête ; ajout d'un fait ; notes internes.
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { format, parseISO, subDays } from 'date-fns';
-import { CalendarDays, ClipboardCheck, Lock, MessageSquareWarning, Paperclip, Plus } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, Lock, MessageSquareWarning, Paperclip } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { VisibiliteTag } from '../../../components/dossier/badges';
 import { Badge, Button, Card, EmptyState } from '../../../components/ui';
 import { CHAMP_ETAB, Tiroir } from '../../../components/ui/Overlay';
@@ -41,7 +42,10 @@ export default function Journal() {
   const { dossier, eleve, notifier } = useDossierCourant();
   const { state, dispatch } = useDemo();
   const [filtres, setFiltres] = useState<Filtres>(FILTRES_VIDES);
-  const [formulaireOuvert, setFormulaireOuvert] = useState(false);
+  // Le formulaire s'ouvre via ?ajouter=1 (bouton « Ajouter un fait » de l'en-tête du dossier)
+  const [params, setParams] = useSearchParams();
+  const formulaireOuvert = params.get('ajouter') === '1';
+  const setFormulaireOuvert = (ouvert: boolean) => setParams(ouvert ? { ajouter: '1' } : {}, { replace: true });
 
   const faits = getFaitsDossier(state, dossier.id);
   const aValider = faits.filter((f) => f.statut === 'a_valider');
@@ -75,12 +79,7 @@ export default function Journal() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-titre text-xl font-bold md:text-2xl">Journal de {eleve.prenom}</h2>
-        <Button onClick={() => setFormulaireOuvert(true)}>
-          <Plus size={18} aria-hidden /> Ajouter un fait
-        </Button>
-      </div>
+      <h2 className="font-titre text-xl font-bold md:text-2xl">Journal de {eleve.prenom}</h2>
 
       {/* Faits signalés par la famille, à valider */}
       {aValider.length > 0 && (
