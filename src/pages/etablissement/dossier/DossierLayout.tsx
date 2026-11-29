@@ -1,7 +1,10 @@
 // Fiche élève : en-tête + onglets — docs/frontend.md §7.3 d
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router-dom';
 import { RisqueBadge, RoleBadge } from '../../../components/dossier/badges';
 import { EmptyState } from '../../../components/ui';
+import { Toast } from '../../../components/ui/Overlay';
+import { NIVEAU_COURT } from '../../../domain/libelles';
 import type { Dossier, Eleve } from '../../../domain/types';
 import { useDemo } from '../../../store/DemoStore';
 import { getDossier, getDossiersSituation, getEleve } from '../../../store/selectors';
@@ -16,6 +19,8 @@ const ONGLETS = [
 export interface DossierContexte {
   dossier: Dossier;
   eleve: Eleve;
+  /** Affiche un message bref (toast) en bas de l’écran. */
+  notifier: (message: string) => void;
 }
 
 /** À utiliser dans les onglets pour récupérer le dossier courant. */
@@ -26,6 +31,20 @@ export default function DossierLayout() {
   const { state } = useDemo();
   const dossier = getDossier(state, id);
   const eleve = dossier && getEleve(state, dossier.eleveId);
+  const [toast, setToast] = useState<string | null>(null);
+  const notifier = useCallback((m: string) => setToast(m), []);
+  const fermerToast = useCallback(() => setToast(null), []);
+
+  // Toast quand le niveau de préoccupation change (ajout ou validation d’un fait, alerte manuelle) — §7.3 e
+  const niveauPrecedent = useRef<{ id: string; niveau: string } | null>(null);
+  useEffect(() => {
+    if (!dossier) return;
+    const avant = niveauPrecedent.current;
+    if (avant && avant.id === dossier.id && avant.niveau !== dossier.niveauRisque) {
+      setToast(`Le niveau de préoccupation est passé à « ${NIVEAU_COURT[dossier.niveauRisque]} »`);
+    }
+    niveauPrecedent.current = { id: dossier.id, niveau: dossier.niveauRisque };
+  }, [dossier?.id, dossier?.niveauRisque]);
 
   if (!dossier || !eleve) return <EmptyState message="Dossier introuvable." />;
 
@@ -75,7 +94,8 @@ export default function DossierLayout() {
         ))}
       </nav>
 
-      <Outlet context={{ dossier, eleve } satisfies DossierContexte} />
+      <Outlet context={{ dossier, eleve, notifier } satisfies DossierContexte} />
+      <Toast message={toast} onClose={fermerToast} />
     </>
   );
 }

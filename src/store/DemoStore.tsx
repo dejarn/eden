@@ -2,7 +2,7 @@
 import { createContext, Dispatch, ReactNode, useContext, useEffect, useReducer } from 'react';
 import { creerDonneesDemo } from '../data';
 import { calculerRisque } from '../domain/risque';
-import type { DemoData, Fait, Portail, QuizReponse, RdvProfessionnel } from '../domain/types';
+import type { ActionPlan, DemoData, Dossier, Fait, NoteInterne, Portail, QuizReponse, Rappel, RdvProfessionnel } from '../domain/types';
 
 export interface DemoState extends DemoData {
   portail: Portail | null;
@@ -17,8 +17,14 @@ export type DemoAction =
   | { type: 'AJOUTER_QUIZ'; reponse: QuizReponse }
   | { type: 'BASCULER_RAPPEL'; id: string }
   | { type: 'PRENDRE_RDV_PRO'; rdv: RdvProfessionnel }
-  | { type: 'ANNULER_RDV_PRO'; id: string };
-// TODO : actions pour le plan d'actions, les RDV, l'alerte manuelle, la clôture…
+  | { type: 'ANNULER_RDV_PRO'; id: string }
+  | { type: 'AJOUTER_NOTE'; note: NoteInterne }
+  | { type: 'DEFINIR_ALERTE_MANUELLE'; dossierId: string; alerte: Dossier['alerteManuelle'] }
+  | { type: 'AJOUTER_ACTION_PLAN'; action: ActionPlan }
+  | { type: 'MODIFIER_ACTION_PLAN'; id: string; modifs: Partial<ActionPlan> }
+  | { type: 'RETIRER_ACTION_PLAN'; id: string }
+  | { type: 'CLOTURER_SITUATION'; situationId: string; pointsDeControle: Rappel[] };
+// TODO : actions pour les RDV établissement, la création de situation…
 
 // v2 : ajout des RDV pris par les familles et des recommandations
 const CLE_STOCKAGE = 'paulo-demo-v2';
@@ -78,6 +84,25 @@ function reducer(state: DemoState, action: DemoAction): DemoState {
       return {
         ...state,
         rdvPros: state.rdvPros.map((r) => (r.id === action.id ? { ...r, statut: 'annule' as const } : r)),
+      };
+    case 'AJOUTER_NOTE':
+      return { ...state, notes: [action.note, ...state.notes] };
+    case 'DEFINIR_ALERTE_MANUELLE':
+      return recalculerRisques({
+        ...state,
+        dossiers: state.dossiers.map((d) => (d.id === action.dossierId ? { ...d, alerteManuelle: action.alerte } : d)),
+      });
+    case 'AJOUTER_ACTION_PLAN':
+      return { ...state, actions: [...state.actions, action.action] };
+    case 'MODIFIER_ACTION_PLAN':
+      return { ...state, actions: state.actions.map((a) => (a.id === action.id ? { ...a, ...action.modifs } : a)) };
+    case 'RETIRER_ACTION_PLAN':
+      return { ...state, actions: state.actions.filter((a) => a.id !== action.id) };
+    case 'CLOTURER_SITUATION':
+      return {
+        ...state,
+        situations: state.situations.map((x) => (x.id === action.situationId ? { ...x, statut: 'cloturee' as const } : x)),
+        rappels: [...state.rappels, ...action.pointsDeControle],
       };
     default:
       return state;
