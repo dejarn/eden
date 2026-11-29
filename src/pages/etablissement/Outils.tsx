@@ -1,8 +1,10 @@
 // Pages « outils » du portail établissement : questionnaire, ressources, annuaire — docs/frontend.md §7.3 i à k
+import { ClipboardList } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Annuaire } from '../../components/shared/Annuaire';
 import { Checklist } from '../../components/shared/Checklist';
 import { Quiz } from '../../components/shared/Quiz';
-import { Card, PageHeader } from '../../components/ui';
+import { Card, Encart, PageHeader, classesBouton } from '../../components/ui';
 
 // Repères de traitement d’une situation (version simplifiée pour la maquette)
 const ETAPES_TRAITEMENT = [
@@ -28,6 +30,12 @@ export function RessourcesEtablissement() {
       <PageHeader surtitre="Outils de l’équipe" titre="Ressources" sousTitre="Signaux d’alerte et traitement d’une situation" />
       <div className="space-y-6">
         <Checklist />
+        <Encart icone={ClipboardList} titre="Vous observez plusieurs de ces signes chez un élève ?">
+          <p>Le questionnaire de repérage aide à objectiver la situation et propose les premières actions.</p>
+          <Link to="/etablissement/questionnaire" className={`mt-4 ${classesBouton('etablissement', 'primary')}`}>
+            Remplir le questionnaire
+          </Link>
+        </Encart>
         <Card>
           <h2 className="font-titre text-xl font-bold md:text-2xl">Traiter une situation : les grandes étapes</h2>
           <p className="text-sm text-muted">Repères simplifiés pour guider l’équipe, de la première parole au suivi.</p>

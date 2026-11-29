@@ -404,7 +404,8 @@ Actions du store : `PRENDRE_RDV_PRO` et `ANNULER_RDV_PRO`.
 ### 7.6 Checklist des signaux (composant partagé)
 - Des catégories (en cartes ; *(hors démo)* en accordéon) : **Physiques** · **Scolaires** · **Émotionnels et comportementaux** · **Sociaux** · **Numériques**.
 - Des onglets **« Signes qu'un enfant peut être harcelé »** et **« Signes qu'un enfant peut harceler »**.
-- Des cases à cocher locales (non enregistrées). *(hors démo)* Un CTA en bas selon le nombre de signaux cochés : « Faites le point » ou « Contactez l'établissement ».
+- Une fiche de lecture, **sans cases à cocher** : chaque signe est accompagné, quand c'est utile, d'un exemple concret. L'évaluation, elle, se fait dans le questionnaire (7.5).
+- En bas de page, un encart « Vous reconnaissez plusieurs de ces signes ? » renvoie vers la suite : « Faire le point » (parents), le questionnaire de repérage (établissement) ou l'espace parents et le 3018 (public).
 
 ### 7.7 Annuaire des partenaires (composant partagé)
 - Une grille de cartes : nom, type (avec une icône), description, zone, badge « Gratuit » ou « Payant », boutons « Appeler » et « Écrire » (liens `tel:` et `mailto:` fictifs).

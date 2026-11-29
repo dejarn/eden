@@ -190,6 +190,8 @@ export interface SignalChecklist {
   categorie: 'physique' | 'scolaire' | 'emotionnel' | 'social' | 'numerique';
   cote: 'cible' | 'auteur';
   libelle: string;
+  /** Exemple concret, affiché sous le libellé. */
+  exemple?: string;
 }
 
 /** Données modifiables pendant la démo (persistées dans localStorage). */

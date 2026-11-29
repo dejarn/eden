@@ -53,10 +53,10 @@ export function SignauxParent() {
         </div>
       </section>
 
-      <Encart icone={ClipboardList} titre="Faire le point">
-        <p>Quelques questions sur ce que vous observez chez votre enfant, pour vous aider à y voir plus clair et savoir quoi faire ensuite.</p>
+      <Encart icone={ClipboardList} titre="Vous reconnaissez plusieurs de ces signes ?">
+        <p>Faites le point en quelques questions sur ce que vous observez chez votre enfant, pour y voir plus clair et savoir quoi faire ensuite.</p>
         <Link to="/parent/ressources/faire-le-point" className={`mt-4 ${classesBouton('paulo', 'primary')}`}>
-          Commencer
+          Faire le point
         </Link>
       </Encart>
     </div>
