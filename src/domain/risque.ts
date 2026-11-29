@@ -1,5 +1,6 @@
 // Calcul simulé du score de risque — voir docs/frontend.md §5
 import { differenceInDays, format, parseISO } from 'date-fns';
+import { analyserQuiz, niveauDepuisScore } from './reperage';
 import type { Dossier, Fait, NiveauRisque, QuizReponse } from './types';
 
 export interface ResultatRisque {
@@ -13,12 +14,6 @@ export const LIBELLE_NIVEAU: Record<NiveauRisque, string> = {
   modere: 'Préoccupation modérée',
   eleve: 'Préoccupation élevée',
 };
-
-export function niveauDepuisScore(score: number): NiveauRisque {
-  if (score >= 65) return 'eleve';
-  if (score >= 35) return 'modere';
-  return 'faible';
-}
 
 export function calculerRisque(
   dossier: Dossier,
@@ -47,19 +42,38 @@ export function calculerRisque(
     raisons.push('Au moins un fait grave');
   }
 
-  const dernierQuiz = quizReponses
-    .filter((q) => q.eleveId === dossier.eleveId)
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
-  const scoreQuiz = dernierQuiz?.score ?? 0;
-  if (dernierQuiz && dernierQuiz.niveau !== 'faible') {
-    const qui = dernierQuiz.repondant === 'parent' ? 'la famille' : "l'équipe";
-    raisons.unshift(
-      `Questionnaire rempli par ${qui} le ${format(parseISO(dernierQuiz.date), 'dd/MM')} : ${LIBELLE_NIVEAU[dernierQuiz.niveau].toLowerCase()}`,
-    );
+  // Questionnaires : le dernier de la famille et le dernier de l'équipe, sur 60 jours (§5.4)
+  const recents = quizReponses
+    .filter((q) => q.eleveId === dossier.eleveId && differenceInDays(maintenant, parseISO(q.date)) <= 60)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const retenus = (['parent', 'personnel'] as const).map((r) => recents.find((q) => q.repondant === r)).filter((q): q is QuizReponse => !!q);
+
+  let scoreQuiz = Math.max(0, ...retenus.map((q) => q.score));
+  const raisonsQuiz: string[] = [];
+  for (const q of retenus) {
+    if (q.niveau === 'faible') continue;
+    const qui = q.repondant === 'parent' ? 'la famille' : "l'équipe";
+    raisonsQuiz.push(`Questionnaire rempli par ${qui} le ${format(parseISO(q.date), 'dd/MM')} : ${LIBELLE_NIVEAU[q.niveau].toLowerCase()}`);
   }
+  if (retenus.length === 2) {
+    const niveaux = retenus.map((q) => q.niveau);
+    if (niveaux.every((n) => n !== 'faible')) {
+      scoreQuiz = Math.min(100, scoreQuiz + 10);
+      raisonsQuiz.push('La famille et l’équipe observent des signes concordants');
+    } else if (niveaux.includes('eleve') && niveaux.includes('faible')) {
+      raisonsQuiz.push('Regards différents entre la famille et l’équipe : à croiser lors d’un entretien');
+    }
+  }
+  const alertes = [...new Set(retenus.flatMap((q) => analyserQuiz(q.reponses, q.contexte).alertes.map((a) => a.theme.toLowerCase())))];
+  if (alertes.length > 0) raisonsQuiz.unshift(`Signal d’alerte au questionnaire : ${alertes.join(', ')}`);
+  raisons.unshift(...raisonsQuiz);
 
   let score = Math.min(100, Math.round(scoreQuiz * 0.4 + scoreJournal * 0.6));
   let niveau = niveauDepuisScore(score);
+  if (alertes.length > 0) {
+    niveau = 'eleve';
+    score = Math.max(score, 65);
+  }
 
   if (dossier.alerteManuelle) {
     niveau = 'eleve';
@@ -68,12 +82,6 @@ export function calculerRisque(
   }
 
   return { score, niveau, raisons };
-}
-
-/** Score du quiz (réponses 0–3) ramené sur 100. */
-export function scoreQuiz(reponses: Record<string, number>, nbQuestions: number): number {
-  const total = Object.values(reponses).reduce((s, v) => s + v, 0);
-  return nbQuestions === 0 ? 0 : Math.round((total / (nbQuestions * 3)) * 100);
 }
 
 /** Libellé adouci affiché côté parent, jamais de score — §5.3 */

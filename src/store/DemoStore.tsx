@@ -30,7 +30,8 @@ export type DemoAction =
 
 // v2 : ajout des RDV pris par les familles et des recommandations
 // v3 : ajout des parcours « Reprendre confiance »
-const CLE_STOCKAGE = 'paulo-demo-v3';
+// v4 : questionnaire de repérage enrichi (contexte, domaines, signaux d'alerte)
+const CLE_STOCKAGE = 'paulo-demo-v4';
 
 function etatInitial(): DemoState {
   const neuf: DemoState = { ...creerDonneesDemo(), portail: null };

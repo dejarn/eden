@@ -168,11 +168,29 @@ export interface Partenaire {
   rdvEnLigne: boolean;
 }
 
+/** Domaine de signes : partagé par la checklist et le questionnaire (§7.5, §7.6). */
+export type DomaineSignes = 'physique' | 'scolaire' | 'emotionnel' | 'social' | 'numerique';
+
 export interface QuizQuestion {
   id: string;
+  domaine: DomaineSignes;
   theme: string;
   parent: string; // formulation « Votre enfant… »
   personnel: string; // formulation « L'élève… »
+  /** Poids dans le score : 1 signe d'appel, 2 signe net, 3 signe fort. */
+  poids: 1 | 2 | 3;
+  /** Signal d'alerte : une réponse ≥ ce seuil fait passer le niveau à « élevé ». */
+  seuilAlerte?: number;
+}
+
+export type DureeSignes = 'recent' | 'semaines' | 'mois' | 'inconnu';
+export type ChangementSignes = 'nouveau' | 'habituel' | 'inconnu';
+export type LieuSignes = 'etablissement' | 'trajets' | 'en_ligne' | 'activites';
+
+export interface ContexteQuiz {
+  duree: DureeSignes;
+  changement: ChangementSignes;
+  lieux: LieuSignes[];
 }
 
 export interface QuizReponse {
@@ -181,17 +199,22 @@ export interface QuizReponse {
   repondant: 'parent' | 'personnel';
   date: string;
   reponses: Record<string, number>; // 0–3 par question
+  contexte: ContexteQuiz;
   score: number; // 0–100
   niveau: NiveauRisque;
 }
 
 export interface SignalChecklist {
   id: string;
-  categorie: 'physique' | 'scolaire' | 'emotionnel' | 'social' | 'numerique';
+  categorie: DomaineSignes;
   cote: 'cible' | 'auteur';
   libelle: string;
   /** Exemple concret, affiché sous le libellé. */
   exemple?: string;
+  /** Question du questionnaire qui évalue ce signe. */
+  questionId?: string;
+  /** Signe qui demande d'agir sans attendre. */
+  urgent?: boolean;
 }
 
 // ---------- Parcours « Reprendre confiance » (portail parents, §7.4 j) ----------

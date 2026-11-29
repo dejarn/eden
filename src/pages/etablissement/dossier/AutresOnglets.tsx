@@ -2,14 +2,22 @@
 import { useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Eye, Lock, Mail, Plus, X } from 'lucide-react';
+import { Eye, Lock, Mail, Plus, Siren, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { RisqueBadge, VisibiliteTag } from '../../../components/dossier/badges';
 import { Badge, Button, Card, CARTE_NAVY, CARTE_PALE, CarteChiffre, EmptyState, TAG } from '../../../components/ui';
 import { CHAMP_ETAB } from '../../../components/ui/Overlay';
 import { utilisateurEtablissement } from '../../../data/etablissements';
 import { LIBELLE_NATURE, LIBELLE_STATUT_ACTION } from '../../../domain/libelles';
-import type { RendezVous } from '../../../domain/types';
+import { analyserQuiz, LIBELLE_DOMAINE } from '../../../domain/reperage';
+import type { DureeSignes, RendezVous } from '../../../domain/types';
+
+const LIBELLE_DUREE: Record<DureeSignes, string> = {
+  recent: 'depuis moins de 2 semaines',
+  semaines: 'depuis 2 semaines à 1 mois',
+  mois: 'depuis plus d’un mois',
+  inconnu: 'durée inconnue',
+};
 import { useDemo } from '../../../store/DemoStore';
 import { getFaitsDossier, getSituation } from '../../../store/selectors';
 import { useDossierCourant } from './DossierLayout';
@@ -38,6 +46,10 @@ export function Synthese() {
   const prochainRdv = rdvs.filter((r) => r.date >= maintenant()).sort((a, b) => a.date.localeCompare(b.date))[0];
   const situation = getSituation(state, dossier.situationId);
   const notes = state.notes.filter((n) => n.dossierId === dossier.id).sort((a, b) => b.date.localeCompare(a.date));
+  const quiz = state.quizReponses
+    .filter((q) => q.eleveId === eleve.id)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((q) => ({ q, analyse: analyserQuiz(q.reponses, q.contexte) }));
 
   // Chronologie : faits, rendez-vous et actions engagées, du plus ancien au plus récent
   const chrono: EtapeChrono[] = [
@@ -154,6 +166,46 @@ export function Synthese() {
           )}
           <Link to="actions" className="mt-4 inline-block font-bold text-lien underline">
             {actions.length ? 'Gérer le plan d’action' : 'Voir les actions recommandées'}
+          </Link>
+        </Card>
+
+        {/* Questionnaires de repérage (famille et équipe) — §7.5 */}
+        <Card>
+          <h2 className="font-titre text-xl font-bold md:text-2xl">Questionnaires de repérage</h2>
+          <p className="mb-3 text-sm text-muted">Le dernier de la famille et le dernier de l’équipe comptent dans le niveau (60 jours).</p>
+          {quiz.length === 0 ? (
+            <p className="text-sm text-muted">Aucun questionnaire rempli pour {eleve.prenom}.</p>
+          ) : (
+            <ul className="divide-y divide-ligne">
+              {quiz.map(({ q, analyse }) => {
+                const marques = analyse.domaines.filter((d) => d.intensite === 'marque' || d.intensite === 'fort');
+                return (
+                  <li key={q.id} className="py-2.5 first:pt-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold">
+                        {format(parseISO(q.date), 'dd/MM/yyyy')} · {q.repondant === 'parent' ? 'Famille' : 'Équipe'}
+                      </span>
+                      <span className="flex flex-wrap gap-1.5">
+                        {analyse.alertes.length > 0 && (
+                          <Badge className={TAG.alerte}>
+                            <Siren size={12} aria-hidden /> Signal d’alerte
+                          </Badge>
+                        )}
+                        <RisqueBadge niveau={q.niveau} />
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted">
+                      {marques.length > 0 ? `Signes marqués : ${marques.map((d) => LIBELLE_DOMAINE[d.domaine].toLowerCase()).join(', ')}` : 'Pas de domaine marqué'}
+                      {' · '}
+                      {LIBELLE_DUREE[q.contexte.duree]}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <Link to={`/etablissement/questionnaire?eleve=${eleve.id}`} className="mt-4 inline-block font-bold text-lien underline">
+            Remplir un questionnaire
           </Link>
         </Card>
 

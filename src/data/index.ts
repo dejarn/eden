@@ -5,7 +5,7 @@ import { creerProgressions, creerRecommandationsModules } from './confiance';
 import { etablissements } from './etablissements';
 import { creerEleves } from './eleves';
 import { creerFaits, creerNotes } from './faits';
-import { creerQuizReponses } from './quiz';
+import { creerQuizReponses } from './quizReponses';
 import { creerRappels } from './rappels';
 import { creerRendezVous } from './rendezvous';
 import { creerRdvPros, creerRecommandations } from './rendezvousPro';

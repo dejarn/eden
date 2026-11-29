@@ -37,14 +37,16 @@ src/
 │   ├── partenaires.ts
 │   ├── rendezvousPro.ts       # RDV pris par les familles + recommandations
 │   ├── faq.ts                 # FAQ « Connaître les signaux »
-│   ├── quiz.ts                # Questions, pondérations
-│   └── checklist.ts           # Signaux par catégorie
+│   ├── quiz.ts                # Questions (domaine, poids, seuil d'alerte), étapes, options de contexte
+│   ├── quizReponses.ts        # Questionnaires de démo (scorés par analyserQuiz)
+│   └── checklist.ts           # Signaux par domaine, repères de lecture, lien vers les questions
 ├── store/
 │   ├── DemoStore.tsx          # Context + reducer + persistance localStorage
 │   └── selectors.ts           # Filtrage par portail/visibilité
 ├── domain/
 │   ├── types.ts               # Modèle de données (section 4)
 │   ├── risque.ts              # Calcul du score de risque (section 5)
+│   ├── reperage.ts            # Analyse d'un questionnaire : score, profil par domaine, alertes (5.4)
 │   └── recommandations.ts     # Actions suggérées selon rôle + niveau
 ├── components/
 │   ├── ui/                    # Button, Card, Badge, Tabs, Modal, Drawer, Stepper, EmptyState…
@@ -168,9 +170,27 @@ interface Partenaire {
 // Créneaux : pas de données stockées. creneauxDisponibles(partenaireId, jour) les génère
 // de façon déterministe (même partenaire + même jour → mêmes créneaux), moins ceux déjà réservés.
 
+type DomaineSignes = 'physique' | 'scolaire' | 'emotionnel' | 'social' | 'numerique';  // commun à la checklist et au quiz
+
+interface QuizQuestion {
+  id; domaine: DomaineSignes; theme; parent; personnel;   // deux formulations
+  poids: 1 | 2 | 3;                 // signe d'appel, signe net, signe fort
+  seuilAlerte?: number;             // réponse ≥ seuil → signal d'alerte
+}
+
 interface QuizReponse {
   id; eleveId; repondant: 'parent' | 'personnel'; date;
-  reponses: Record<string, number>; score: number; niveau: NiveauRisque;
+  reponses: Record<string, number>;  // 0–3 par question
+  contexte: { duree: 'recent' | 'semaines' | 'mois' | 'inconnu';
+              changement: 'nouveau' | 'habituel' | 'inconnu';
+              lieux: ('etablissement' | 'trajets' | 'en_ligne' | 'activites')[] };
+  score: number; niveau: NiveauRisque;   // calculés par analyserQuiz (5.4)
+}
+
+interface SignalChecklist {
+  id; categorie: DomaineSignes; cote: 'cible' | 'auteur'; libelle; exemple?;
+  questionId?: string;              // question qui évalue ce signe
+  urgent?: boolean;                 // « agir sans attendre »
 }
 ```
 
@@ -188,6 +208,11 @@ Le calcul est fait dans `domain/risque.ts`. Il est volontairement simple et **to
 ```
 score = min(100, scoreQuiz * 0.4 + scoreJournal * 0.6)
 
+scoreQuiz =
+    max(score du dernier questionnaire de la famille, score du dernier de l'équipe)   // 60 derniers jours
+  + 10 si les deux existent et qu'aucun n'est « faible » (signes concordants)
+    (l'un « élevé », l'autre « faible » → raison « regards différents, à croiser en entretien », sans effet sur le score)
+
 scoreJournal =
     Σ (gravité × 10) pour les faits validés des 30 derniers jours
   + 15 si au moins 3 faits sur 15 jours
@@ -196,6 +221,7 @@ scoreJournal =
 
 niveau : 0–34 → faible · 35–64 → modéré · ≥ 65 → élevé
 alerte manuelle → niveau forcé à « élevé » (au minimum), avec le motif affiché
+signal d'alerte dans un questionnaire retenu → niveau forcé à « élevé », raison en tête
 ```
 
 ### 5.1 Raisons affichées (exemple)
@@ -206,6 +232,21 @@ On filtre le `ActionCatalogue` par `role` du dossier et par `niveauMin ≤ nivea
 
 ### 5.3 Libellés côté parent
 On ne montre pas de score chiffré à la famille. On affiche plutôt « Situation suivie par l'établissement » ou « Suivi renforcé en cours ».
+
+### 5.4 Analyse d'un questionnaire (`domain/reperage.ts`)
+```
+base = Σ (réponse × poids) / Σ (3 × poids) × 100
+
+si base ≥ 20 (des signes sont présents) :
+  + 10 si au moins 3 domaines sont « marqués » (score du domaine ≥ 50)
+  × 1,15 si les signes durent depuis plus d'un mois · × 0,9 si moins de 2 semaines
+  + 8 si c'est un changement par rapport à d'habitude · × 0,9 si « c'était déjà le cas »
+  + 10 si les signes apparaissent dans au moins 2 lieux de vie
+
+signal d'alerte (propos sur la mort dès « Parfois », blessures dès « Souvent ») → niveau « élevé », score ≥ 65
+profil par domaine : < 25 pas de signe · 25–49 léger · 50–74 marqué · ≥ 75 très marqué
+```
+Chaque ajustement produit une raison affichée côté établissement (« Signes marqués dans 4 domaines… », « Signes présents depuis plus d'un mois »…).
 
 ## 6. Routing
 
@@ -404,20 +445,22 @@ Des petits parcours pour aider l'enfant à reprendre confiance en lui, à faire 
 - Catalogue fixe dans `data/confiance.ts` (6 parcours). Actions du store : `VALIDER_ETAPE_MODULE` et `RECOMMENCER_MODULE`. *(hors démo)* Recommander un parcours depuis le dossier côté établissement, ateliers collectifs avec des partenaires.
 
 ### 7.5 Questionnaire de repérage ⭐ vue de démo (composant partagé)
-- **Variante** selon le répondant (`parent` ou `personnel`). Côté établissement, il s'appelle **« Questionnaire de repérage »** ; côté parent, **« Faire le point »** et se trouve à la suite de la FAQ (7.4 h) : environ 12 à 15 questions, dont la formulation est adaptée (« Votre enfant… » ou « L'élève… »).
-- Exemples de thèmes : changement d'humeur, refus d'aller à l'école, troubles du sommeil, objets abîmés ou perdus, isolement, réaction au téléphone, baisse des résultats, plaintes physiques (maux de ventre…), changement de trajet.
-- Format maquette : **5 questions sur une seule page** (humeur, école, isolement, numérique, corps), réponses sur une échelle (Jamais / Parfois / Souvent / Très souvent → 0 à 3). *(hors démo)* Questionnaire complet, une question par écran avec le `Stepper`.
-- **Résultat** :
-  - niveau de préoccupation (faible, modéré, élevé) avec un texte bienveillant ;
-  - les signaux relevés (questions qui ont obtenu au moins 2) ;
-  - les **prochaines étapes** selon le niveau et le répondant. Côté parent : « Contacter le référent de l'établissement », « Signaler un fait », « Appeler le 3018 », « Consulter l'annuaire ». Côté personnel : « Ouvrir / mettre à jour le dossier », « Voir les actions recommandées » ;
-  - la mention : *« Ce questionnaire est une aide au repérage, pas un diagnostic. »*
-- Le résultat est enregistré dans le store (`QuizReponse`) et **alimente le score de risque** du dossier de l'élève.
+- **Variante** selon le répondant (`parent` ou `personnel`). Côté établissement, il s'appelle **« Questionnaire de repérage »** ; côté parent, **« Faire le point »** et se trouve à la suite de la FAQ (7.4 h). Chaque question a deux formulations (« Votre enfant… » ou « L'élève… »).
+- **15 questions** réparties dans les 5 domaines de la checklist (7.6), chacune avec un poids (1 signe d'appel, 2 signe net, 3 signe fort). Échelle Jamais / Parfois / Souvent / Très souvent → 0 à 3.
+- **2 signaux d'alerte** : propos sur la mort ou l'envie de se faire du mal (dès « Parfois »), blessures inexpliquées (dès « Souvent »). L'un ou l'autre fait passer le niveau à « élevé ».
+- **4 étapes** avec une barre de progression : *Humeur et comportement* · *Vie scolaire et relations* · *Corps, affaires et numérique* · *Le contexte* (depuis quand, changement par rapport à d'habitude, lieux concernés). Boutons « Précédent » et « Suivant » ; « Suivant » reste inactif tant que l'étape n'est pas complète. Côté établissement, `?eleve=<id>` présélectionne l'élève (lien depuis le dossier).
+- Calcul : voir 5.4.
+- **Résultat côté personnel** : niveau (`RisqueBadge`) et score indicatif, « ce qui oriente le résultat » (raisons), **profil par domaine** (barre + libellé), signes relevés « souvent » ou plus, encart d'urgence si un signal d'alerte est déclenché (chef d'établissement, infirmière ou psychologue, 3114, 15/17). Boutons « Voir les actions recommandées » et « Ouvrir le dossier ».
+- **Résultat côté parent**, sans aucun chiffre : message bienveillant selon le niveau, encart « N'attendez pas » en cas d'alerte (3114, 15), domaines relevés avec leur libellé, **« Les signes à suivre de près »** (les signes de la checklist reliés aux questions qui ont obtenu au moins « Souvent », avec leur exemple). Boutons « Signaler un fait », « Comment réagir », « Appeler le 3018 ».
+- Bouton « Refaire le questionnaire » et mention : *« Ce questionnaire est une aide au repérage, pas un diagnostic. »*
+- Le résultat est enregistré dans le store (`QuizReponse`) et **alimente le score de risque** du dossier (5). La Synthèse du dossier liste les questionnaires remplis (date, famille ou équipe, niveau, domaines marqués, durée, signal d'alerte).
 
 ### 7.6 Checklist des signaux (composant partagé)
 - Des catégories (en cartes ; *(hors démo)* en accordéon) : **Physiques** · **Scolaires** · **Émotionnels et comportementaux** · **Sociaux** · **Numériques**.
 - Des onglets **« Signes qu'un enfant peut être harcelé »** et **« Signes qu'un enfant peut harceler »**.
-- Une fiche de lecture, **sans cases à cocher** : chaque signe est accompagné, quand c'est utile, d'un exemple concret. L'évaluation, elle, se fait dans le questionnaire (7.5).
+- Une fiche de lecture, **sans cases à cocher** : chaque signe est accompagné, quand c'est utile, d'un exemple concret. L'évaluation, elle, se fait dans le questionnaire (7.5) ; chaque signe côté élève ciblé est relié à la question qui l'évalue (`questionId`).
+- En tête, **« Comment lire ces signes »** : trois repères (la durée, le cumul, le changement).
+- Un encart **« Les signes qui demandent d'agir sans attendre »** (signes `urgent`, aussi marqués « Urgent » dans leur catégorie), avec la conduite à tenir adaptée au lecteur (famille ou équipe) et le 3114.
 - En bas de page, un encart « Vous reconnaissez plusieurs de ces signes ? » renvoie vers la suite : « Faire le point » (parents), le questionnaire de repérage (établissement) ou l'espace parents et le 3018 (public).
 
 ### 7.7 Annuaire des partenaires (composant partagé)
@@ -436,7 +479,7 @@ Des petits parcours pour aider l'enfant à reprendre confiance en lui, à faire 
 - **Parents** : M. Paul Durand (père de Léa et d'Hugo) et Mme Sophie Bernard (mère de Tom).
 - **Hugo Durand** (3ᵉ A) : aucune situation, pour montrer l'état « tout va bien » côté parent.
 - **Situation 1 : « Groupe de classe 5ᵉ B »**, ouverte, niveau élevé.
-  - Dossier **Léa Durand** (5ᵉ B), *élève ciblée* : 4 faits sur 10 jours, dont 1 cyber de gravité 3 et 1 fait signalé par la famille « à valider », un quiz parent élevé, et 1 rendez-vous famille planifié.
+  - Dossier **Léa Durand** (5ᵉ B), *élève ciblée* : 4 faits sur 10 jours, dont 1 cyber de gravité 3 et 1 fait signalé par la famille « à valider », un questionnaire de la famille élevé et un de la vie scolaire modéré (signes concordants), et 1 rendez-vous famille planifié.
   - Dossier **Tom Bernard** (5ᵉ B), *auteur présumé* : 2 faits, un entretien selon la méthode de la préoccupation partagée planifié, niveau modéré.
   - Dossier **Inès Moreau** (5ᵉ B), *témoin* : 1 fait, niveau faible.
 - **Situation 2 : « Bousculades récréation 6ᵉ A »**, en suivi, niveau modéré, 1 dossier.
